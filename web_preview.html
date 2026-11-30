@@ -319,8 +319,8 @@
     }
 
     .mob-tab-btn {
-      flex: 1;
-      padding: 8px 6px;
+      flex: 1 1 auto;
+      padding: 8px 4px;
       font-size: 12px;
       font-weight: 700;
       color: var(--text-muted);
@@ -332,12 +332,27 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
     }
 
     .mob-tab-btn.active {
       background: #161c33;
       color: #ffffff;
+      border-bottom-color: var(--neon-cyan);
+    }
+
+    #mobTab-html.active {
+      border-bottom-color: var(--neon-orange);
+    }
+
+    #mobTab-css.active {
+      border-bottom-color: var(--neon-blue);
+    }
+
+    #mobTab-js.active {
+      border-bottom-color: var(--neon-pink);
     }
 
     /* Workspace */
@@ -971,9 +986,14 @@
         display: flex;
       }
 
-      .editors-pane {
+      .editors-pane,
+      .preview-pane {
         width: 100% !important;
         height: 100% !important;
+      }
+
+      .workspace.split-horizontal .editors-pane {
+        flex-direction: column;
       }
 
       .splitter,
@@ -1042,7 +1062,8 @@
   </header>
 
   <nav class="mobile-tabs">
-    <button id="mobTab-html" class="mob-tab-btn active" onclick="switchMobileTab('html')">HTML</button>
+    <button id="mobTab-all" class="mob-tab-btn active" onclick="switchMobileTab('all')">Tất cả</button>
+    <button id="mobTab-html" class="mob-tab-btn" onclick="switchMobileTab('html')">HTML</button>
     <button id="mobTab-css" class="mob-tab-btn" onclick="switchMobileTab('css')">CSS</button>
     <button id="mobTab-js" class="mob-tab-btn" onclick="switchMobileTab('js')">JS</button>
     <button id="mobTab-preview" class="mob-tab-btn" onclick="switchMobileTab('preview')">⚡ Xem trước</button>
@@ -1365,6 +1386,8 @@ console.log('Website mẫu đã sẵn sàng!');`
     let debounceTimer = null;
     let isVerticalSplit = true;
     let isFullscreenPreview = false;
+    let currentMobileTab = 'all';
+    let lastIsMobile = null;
     let totalLogs = 0;
     let totalErrors = 0;
 
@@ -1880,9 +1903,10 @@ console.log('Website mẫu đã sẵn sàng!');`
     }
 
     /*************************************************************************
-     * 8. CHUYỂN TAB MOBILE & SPLITTER
+     * 8. CHUYỂN TAB MOBILE, RESPONSIVE & SPLITTER
      *************************************************************************/
-    function switchMobileTab(tab) {
+    function switchMobileTab(tab, shouldRun = true) {
+      currentMobileTab = tab;
       const panels = {
         html: document.getElementById('panel-html'),
         css: document.getElementById('panel-css'),
@@ -1891,26 +1915,68 @@ console.log('Website mẫu đã sẵn sàng!');`
       const editorsPane = document.getElementById('editorsPane');
       const previewPane = document.getElementById('previewPane');
 
-      ['html', 'css', 'js', 'preview'].forEach(t => {
-        document.getElementById('mobTab-' + t).classList.remove('active');
+      ['all', 'html', 'css', 'js', 'preview'].forEach(t => {
+        const btn = document.getElementById('mobTab-' + t);
+        if (btn) btn.classList.remove('active');
       });
-      document.getElementById('mobTab-' + tab).classList.add('active');
+      const activeBtn = document.getElementById('mobTab-' + tab);
+      if (activeBtn) activeBtn.classList.add('active');
 
       if (tab === 'preview') {
         editorsPane.classList.add('hidden');
         previewPane.classList.remove('hidden');
-        runCode(false);
+        if (shouldRun) runCode(false);
+      } else if (tab === 'all') {
+        editorsPane.classList.remove('hidden');
+        previewPane.classList.add('hidden');
+        Object.keys(panels).forEach(k => {
+          panels[k].classList.remove('hidden');
+        });
+        requestAnimationFrame(() => ['html', 'css', 'js'].forEach(syncCustomScrollbar));
       } else {
         editorsPane.classList.remove('hidden');
         previewPane.classList.add('hidden');
         Object.keys(panels).forEach(k => {
           if (k === tab) {
             panels[k].classList.remove('hidden');
+            panels[k].classList.remove('collapsed');
+            const toggleBtn = document.getElementById('btnToggle-' + k);
+            if (toggleBtn) toggleBtn.innerHTML = 'Thu gọn ▾';
           } else {
             panels[k].classList.add('hidden');
           }
         });
         requestAnimationFrame(() => syncCustomScrollbar(tab));
+      }
+    }
+
+    function handleResponsiveLayout(force) {
+      const isMobile = window.innerWidth <= 960;
+      if (!force && isMobile === lastIsMobile) return;
+      lastIsMobile = isMobile;
+
+      const editorsPane = document.getElementById('editorsPane');
+      const previewPane = document.getElementById('previewPane');
+      const splitter = document.getElementById('splitterBar');
+      const panels = [
+        document.getElementById('panel-html'),
+        document.getElementById('panel-css'),
+        document.getElementById('panel-js')
+      ];
+
+      if (isMobile) {
+        switchMobileTab(currentMobileTab, false);
+      } else {
+        panels.forEach(p => p.classList.remove('hidden'));
+        previewPane.classList.remove('hidden');
+        if (isFullscreenPreview) {
+          editorsPane.classList.add('hidden');
+          splitter.classList.add('hidden');
+        } else {
+          editorsPane.classList.remove('hidden');
+          splitter.classList.remove('hidden');
+        }
+        requestAnimationFrame(() => ['html', 'css', 'js'].forEach(syncCustomScrollbar));
       }
     }
 
@@ -2029,11 +2095,16 @@ console.log('Website mẫu đã sẵn sàng!');`
       }
     });
 
+    window.addEventListener('resize', () => {
+      handleResponsiveLayout(false);
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       loadInitialState();
       initCustomScrollbars();
       setupEditors();
       ['html', 'css', 'js'].forEach(updateLineNumbers);
+      handleResponsiveLayout(true);
       runCode(false);
     });
   </script>
