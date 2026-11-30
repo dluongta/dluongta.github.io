@@ -507,7 +507,7 @@
 
     .line-numbers {
       width: 42px;
-      padding: 10px 6px 10px 0;
+      padding: 10px 6px 16px 0;
       text-align: right;
       background: #080a14;
       border-right: 1px solid rgba(255, 255, 255, 0.06);
@@ -519,11 +519,19 @@
       flex-shrink: 0;
     }
 
-    .code-textarea {
+    /* Wrapper chứa textarea và 2 thanh cuộn tùy chỉnh */
+    .editor-scroll-wrap {
       flex: 1;
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .code-textarea {
       width: 100%;
       height: 100%;
-      padding: 10px 12px;
+      padding: 10px 16px 16px 12px;
       background: transparent;
       color: #f8fafc;
       border: none;
@@ -535,11 +543,52 @@
       white-space: pre;
       overflow: auto;
       user-select: text;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .code-textarea::-webkit-scrollbar {
+      display: none;
     }
 
     .code-textarea::selection {
       background: rgba(247, 37, 133, 0.35);
       color: #fff;
+    }
+
+    /* Thanh cuộn tùy chỉnh: chạy sát rìa & chồng khít tại góc dưới bên phải */
+    .custom-sb-v {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 7px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .custom-sb-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 7px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .custom-sb-thumb {
+      position: absolute;
+      background: #263052;
+      border-radius: 0;
+      pointer-events: auto;
+      cursor: default;
+      transition: background 0.15s ease;
+    }
+
+    .custom-sb-thumb:hover,
+    .custom-sb-thumb.active {
+      background: #3a4878;
     }
 
     .splitter {
@@ -894,6 +943,7 @@
       display: none !important;
     }
 
+    /* Thanh cuộn cho các vùng còn lại (Console, iframe stage) */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -906,10 +956,6 @@
     ::-webkit-scrollbar-thumb {
       background: #263052;
       border-radius: 4px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: #3a4878;
     }
 
     ::-webkit-scrollbar-thumb:hover {
@@ -1024,8 +1070,10 @@
         </div>
         <div id="body-html" class="code-body">
           <div id="lines-html" class="line-numbers font-mono">1</div>
-          <textarea id="code-html" class="code-textarea font-mono" spellcheck="false" autocomplete="off"
-            placeholder="<!-- Nhập code HTML vào đây... -->"></textarea>
+          <div id="wrap-html" class="editor-scroll-wrap">
+            <textarea id="code-html" class="code-textarea font-mono" spellcheck="false" autocomplete="off"
+              placeholder="<!-- Nhập code HTML vào đây... -->"></textarea>
+          </div>
         </div>
       </div>
 
@@ -1047,8 +1095,10 @@
         </div>
         <div id="body-css" class="code-body">
           <div id="lines-css" class="line-numbers font-mono">1</div>
-          <textarea id="code-css" class="code-textarea font-mono" spellcheck="false" autocomplete="off"
-            placeholder="/* Nhập code CSS vào đây... */"></textarea>
+          <div id="wrap-css" class="editor-scroll-wrap">
+            <textarea id="code-css" class="code-textarea font-mono" spellcheck="false" autocomplete="off"
+              placeholder="/* Nhập code CSS vào đây... */"></textarea>
+          </div>
         </div>
       </div>
 
@@ -1070,8 +1120,10 @@
         </div>
         <div id="body-js" class="code-body">
           <div id="lines-js" class="line-numbers font-mono">1</div>
-          <textarea id="code-js" class="code-textarea font-mono" spellcheck="false" autocomplete="off"
-            placeholder="// Nhập code JavaScript vào đây..."></textarea>
+          <div id="wrap-js" class="editor-scroll-wrap">
+            <textarea id="code-js" class="code-textarea font-mono" spellcheck="false" autocomplete="off"
+              placeholder="// Nhập code JavaScript vào đây..."></textarea>
+          </div>
         </div>
       </div>
 
@@ -1334,8 +1386,137 @@ console.log('Website mẫu đã sẵn sàng!');`
       js: document.getElementById('stats-js')
     };
 
+    const customScrollbars = {};
+
     /*************************************************************************
-     * 3. ĐÁNH SỐ DÒNG, PHÍM TAB & SỰ KIỆN TRÊN 3 Ô EDITOR
+     * 3. THANH CUỘN TÙY CHỈNH CHO 3 Ô EDITOR
+     *************************************************************************/
+    function initCustomScrollbars() {
+      const resizeObserver = typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            ['html', 'css', 'js'].forEach(syncCustomScrollbar);
+          })
+        : null;
+
+      ['html', 'css', 'js'].forEach((lang) => {
+        const wrap = document.getElementById('wrap-' + lang);
+        const textarea = editors[lang];
+
+        const trackV = document.createElement('div');
+        trackV.className = 'custom-sb-v';
+        const thumbV = document.createElement('div');
+        thumbV.className = 'custom-sb-thumb';
+        trackV.appendChild(thumbV);
+
+        const trackH = document.createElement('div');
+        trackH.className = 'custom-sb-h';
+        const thumbH = document.createElement('div');
+        thumbH.className = 'custom-sb-thumb';
+        trackH.appendChild(thumbH);
+
+        wrap.appendChild(trackV);
+        wrap.appendChild(trackH);
+
+        customScrollbars[lang] = { trackV, thumbV, trackH, thumbH };
+
+        if (resizeObserver) {
+          resizeObserver.observe(wrap);
+        }
+
+        // Kéo thanh cuộn dọc
+        thumbV.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          thumbV.classList.add('active');
+          const startY = e.clientY;
+          const startScrollTop = textarea.scrollTop;
+          const maxScrollTop = textarea.scrollHeight - textarea.clientHeight;
+          const maxThumbTop = trackV.clientHeight - thumbV.offsetHeight;
+
+          const onMove = (ev) => {
+            if (maxThumbTop <= 0) return;
+            const deltaY = ev.clientY - startY;
+            textarea.scrollTop = startScrollTop + (deltaY / maxThumbTop) * maxScrollTop;
+          };
+
+          const onUp = () => {
+            thumbV.classList.remove('active');
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+          };
+
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+        });
+
+        // Kéo thanh cuộn ngang
+        thumbH.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          thumbH.classList.add('active');
+          const startX = e.clientX;
+          const startScrollLeft = textarea.scrollLeft;
+          const maxScrollLeft = textarea.scrollWidth - textarea.clientWidth;
+          const maxThumbLeft = trackH.clientWidth - thumbH.offsetWidth;
+
+          const onMove = (ev) => {
+            if (maxThumbLeft <= 0) return;
+            const deltaX = ev.clientX - startX;
+            textarea.scrollLeft = startScrollLeft + (deltaX / maxThumbLeft) * maxScrollLeft;
+          };
+
+          const onUp = () => {
+            thumbH.classList.remove('active');
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+          };
+
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+        });
+      });
+
+      window.addEventListener('resize', () => {
+        ['html', 'css', 'js'].forEach(syncCustomScrollbar);
+      });
+    }
+
+    function syncCustomScrollbar(lang) {
+      const sb = customScrollbars[lang];
+      if (!sb) return;
+      const ta = editors[lang];
+
+      // Thanh cuộn dọc (chạy hết 100% chiều cao, chạm sát mép dưới)
+      const maxScrollTop = ta.scrollHeight - ta.clientHeight;
+      if (maxScrollTop > 1) {
+        sb.thumbV.style.display = 'block';
+        const vRatio = ta.clientHeight / ta.scrollHeight;
+        const thumbH = Math.max(24, ta.clientHeight * vRatio);
+        const maxTop = ta.clientHeight - thumbH;
+        const scrollRatio = Math.min(1, Math.max(0, ta.scrollTop / maxScrollTop));
+        sb.thumbV.style.height = thumbH + 'px';
+        sb.thumbV.style.top = (scrollRatio * maxTop) + 'px';
+        sb.thumbV.style.width = '7px';
+      } else {
+        sb.thumbV.style.display = 'none';
+      }
+
+      // Thanh cuộn ngang (chạy hết 100% chiều rộng, chạm sát mép phải và chồng khít góc)
+      const maxScrollLeft = ta.scrollWidth - ta.clientWidth;
+      if (maxScrollLeft > 1) {
+        sb.thumbH.style.display = 'block';
+        const hRatio = ta.clientWidth / ta.scrollWidth;
+        const thumbW = Math.max(24, ta.clientWidth * hRatio);
+        const maxLeft = ta.clientWidth - thumbW;
+        const scrollRatio = Math.min(1, Math.max(0, ta.scrollLeft / maxScrollLeft));
+        sb.thumbH.style.width = thumbW + 'px';
+        sb.thumbH.style.left = (scrollRatio * maxLeft) + 'px';
+        sb.thumbH.style.height = '7px';
+      } else {
+        sb.thumbH.style.display = 'none';
+      }
+    }
+
+    /*************************************************************************
+     * 4. ĐÁNH SỐ DÒNG, PHÍM TAB & SỰ KIỆN TRÊN 3 Ô EDITOR
      *************************************************************************/
     function updateLineNumbers(lang) {
       const textarea = editors[lang];
@@ -1349,6 +1530,7 @@ console.log('Website mẫu đã sẵn sàng!');`
       }
       lineBox.innerHTML = numbersHTML;
       statsEl.textContent = '(' + linesCount + ' dòng • ' + textarea.value.length + ' ký tự)';
+      syncCustomScrollbar(lang);
     }
 
     function setupEditors() {
@@ -1358,6 +1540,7 @@ console.log('Website mẫu đã sẵn sàng!');`
 
         textarea.addEventListener('scroll', () => {
           lineBox.scrollTop = textarea.scrollTop;
+          syncCustomScrollbar(lang);
         });
 
         textarea.addEventListener('input', () => {
@@ -1396,7 +1579,7 @@ console.log('Website mẫu đã sẵn sàng!');`
     }
 
     /*************************************************************************
-     * 4. TỔNG HỢP CODE & CHẠY TRONG IFRAME
+     * 5. TỔNG HỢP CODE & CHẠY TRONG IFRAME
      *************************************************************************/
     function buildCombinedHTML(includeConsoleBridge) {
       const htmlCode = editors.html.value;
@@ -1488,7 +1671,7 @@ console.log('Website mẫu đã sẵn sàng!');`
     }
 
     /*************************************************************************
-     * 5. CONSOLE & POSTMESSAGE
+     * 6. CONSOLE & POSTMESSAGE
      *************************************************************************/
     window.addEventListener('message', (event) => {
       if (!event.data || event.data.source !== 'codeplay-iframe') return;
@@ -1572,7 +1755,7 @@ console.log('Website mẫu đã sẵn sàng!');`
     }
 
     /*************************************************************************
-     * 6. CÁC TIỆN ÍCH TRÊN GIAO DIỆN
+     * 7. CÁC TIỆN ÍCH TRÊN GIAO DIỆN
      *************************************************************************/
     function showToast(message) {
       const container = document.getElementById('toastContainer');
@@ -1622,6 +1805,7 @@ console.log('Website mẫu đã sẵn sàng!');`
       } else {
         btn.innerHTML = 'Thu gọn ▾';
       }
+      requestAnimationFrame(() => ['html', 'css', 'js'].forEach(syncCustomScrollbar));
     }
 
     function handleAutoRunToggle(checked) {
@@ -1691,11 +1875,12 @@ console.log('Website mẫu đã sẵn sàng!');`
         editorsPane.classList.remove('hidden');
         splitter.classList.remove('hidden');
         btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg> Phóng to`;
+        requestAnimationFrame(() => ['html', 'css', 'js'].forEach(syncCustomScrollbar));
       }
     }
 
     /*************************************************************************
-     * 7. CHUYỂN TAB MOBILE & SPLITTER
+     * 8. CHUYỂN TAB MOBILE & SPLITTER
      *************************************************************************/
     function switchMobileTab(tab) {
       const panels = {
@@ -1725,6 +1910,7 @@ console.log('Website mẫu đã sẵn sàng!');`
             panels[k].classList.add('hidden');
           }
         });
+        requestAnimationFrame(() => syncCustomScrollbar(tab));
       }
     }
 
@@ -1746,6 +1932,7 @@ console.log('Website mẫu đã sẵn sàng!');`
         editorsPane.style.height = '50%';
         label.textContent = 'Chia dọc';
       }
+      requestAnimationFrame(() => ['html', 'css', 'js'].forEach(syncCustomScrollbar));
     }
 
     (function initDraggableSplitter() {
@@ -1773,6 +1960,7 @@ console.log('Website mẫu đã sẵn sàng!');`
           newHeightPct = Math.max(20, Math.min(80, newHeightPct));
           editorsPane.style.height = newHeightPct + '%';
         }
+        ['html', 'css', 'js'].forEach(syncCustomScrollbar);
       });
 
       window.addEventListener('mouseup', () => {
@@ -1785,7 +1973,7 @@ console.log('Website mẫu đã sẵn sàng!');`
     })();
 
     /*************************************************************************
-     * 8. LOCALSTORAGE & KHỞI TẠO
+     * 9. LOCALSTORAGE & KHỞI TẠO
      *************************************************************************/
     function saveStateToStorage() {
       try {
@@ -1843,6 +2031,7 @@ console.log('Website mẫu đã sẵn sàng!');`
 
     window.addEventListener('DOMContentLoaded', () => {
       loadInitialState();
+      initCustomScrollbars();
       setupEditors();
       ['html', 'css', 'js'].forEach(updateLineNumbers);
       runCode(false);
