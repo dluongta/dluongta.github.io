@@ -422,7 +422,7 @@
         /* ==========================================================================
            4. START SCREEN, OVERLAYS & SKIN SHOP MODAL
            ========================================================================== */
-        .overlay-backdrop {
+        /* .overlay-backdrop {
             position: absolute;
             inset: 0;
             background: rgba(9, 4, 18, 0.84);
@@ -433,6 +433,19 @@
             align-items: center;
             justify-content: center;
             padding: 16px;
+        } */
+
+        .overlay-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(9, 4, 18, 0.84);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 30;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px 16px 16px 16px;
         }
 
         .modal-backdrop {
@@ -643,7 +656,7 @@
         /* ==========================================================================
            5. RESPONSIVE MOBILE
            ========================================================================== */
-        @media (max-width: 640px) {
+        /* @media (max-width: 640px) {
             .hud-bar {
                 padding: 8px 10px;
                 gap: 6px;
@@ -699,6 +712,33 @@
             .shop-scroll,
             .overlay-scroll {
                 padding: 16px;
+            }
+        } */
+
+        @media (max-width: 768px) {
+            .game-stage {
+                padding: calc(18px + var(--safe-top)) 8px calc(6px + var(--safe-bottom)) 8px;
+                gap: 6px;
+            }
+
+            .hud-bar {
+                padding: 8px 10px;
+                gap: 6px;
+                border-radius: 16px;
+            }
+
+            #canvas-wrapper {
+                border-radius: 16px;
+            }
+
+            .overlay-backdrop {
+                padding: 10px;
+                align-items: flex-start;
+                padding-top: 18px;
+            }
+
+            .overlay-actions {
+                flex-direction: row;
             }
         }
 
