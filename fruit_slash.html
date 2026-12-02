@@ -7,9 +7,6 @@
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Fruit Slash</title>
     <style>
-        /* ==========================================================================
-           1. CSS VARIABLES & RESET (STRICT ORANGE-PINK-PURPLE NEON)
-           ========================================================================== */
         :root {
             --bg-deep: #090412;
             --bg-panel: rgba(22, 10, 38, 0.88);
@@ -68,7 +65,6 @@
             display: none !important;
         }
 
-        /* Ẩn hoàn toàn thanh cuộn dọc và ngang trên mọi trình duyệt */
         .no-scrollbar {
             overflow-y: auto;
             overflow-x: hidden;
@@ -83,9 +79,6 @@
             height: 0;
         }
 
-        /* ==========================================================================
-           2. NEON TYPOGRAPHY, LED BORDERS & BUTTONS
-           ========================================================================== */
         .title-futuristic {
             font-family: var(--font-display);
             font-weight: 900;
@@ -101,7 +94,6 @@
             filter: drop-shadow(0 2px 14px rgba(255, 0, 122, 0.38));
         }
 
-        /* Fix viền LED ôm khít khung, không tràn ra ngoài gây lệch và lộ scrollbar */
         .led-border {
             position: relative;
             background: var(--bg-panel);
@@ -140,18 +132,6 @@
                 background-position: 0% 50%;
             }
         }
-
-        /* @keyframes floatBounce {
-
-            0%,
-            100% {
-                transform: translateY(0px);
-            }
-
-            50% {
-                transform: translateY(-8px);
-            }
-        } */
 
         @keyframes popScale {
             0% {
@@ -233,9 +213,6 @@
             flex-shrink: 0;
         }
 
-        /* ==========================================================================
-           3. FULL-SCREEN GAME STAGE & HUD BAR
-           ========================================================================== */
         .game-stage {
             position: fixed;
             inset: 0;
@@ -388,7 +365,6 @@
             white-space: nowrap;
         }
 
-        /* Canvas Wrapper */
         #canvas-wrapper {
             position: relative;
             flex: 1;
@@ -419,22 +395,6 @@
             box-shadow: inset 0 0 95px 24px rgba(255, 106, 0, 0.58) !important;
         }
 
-        /* ==========================================================================
-           4. START SCREEN, OVERLAYS & SKIN SHOP MODAL
-           ========================================================================== */
-        /* .overlay-backdrop {
-            position: absolute;
-            inset: 0;
-            background: rgba(9, 4, 18, 0.84);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            z-index: 30;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        } */
-
         .overlay-backdrop {
             position: absolute;
             inset: 0;
@@ -461,7 +421,6 @@
             padding: 16px;
         }
 
-        /* Khung ngoài giữ viền LED cố định, nằm gọn trong canvas-wrapper */
         .overlay-card {
             max-width: 440px;
             width: 100%;
@@ -479,34 +438,6 @@
             flex-direction: column;
             gap: 14px;
         }
-
-        /* Start Screen Art */
-        /* .start-art {
-            position: relative;
-            height: 78px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .slash-beam {
-            width: 215px;
-            height: 6px;
-            background: linear-gradient(90deg, var(--neon-orange) 0%, #ff3344 45%, var(--neon-pink) 100%);
-            transform: rotate(-12deg);
-            box-shadow: 0 0 16px rgba(255, 106, 0, 0.75), 0 0 22px rgba(255, 0, 122, 0.75);
-            border-radius: 999px;
-        }
-
-        .fruit-emoji-row {
-            position: absolute;
-            display: flex;
-            gap: 16px;
-            font-size: 42px;
-            filter: drop-shadow(0 0 14px rgba(255, 106, 0, 0.7));
-            animation: floatBounce 2.2s ease-in-out infinite;
-        } */
 
         .start-mode-grid {
             display: grid;
@@ -570,7 +501,6 @@
             gap: 10px;
         }
 
-        /* Shop Modal đã fix lệch khung và ẩn hoàn toàn scrollbar */
         .shop-card {
             max-width: 680px;
             width: 100%;
@@ -653,71 +583,9 @@
             box-shadow: 0 0 20px rgba(255, 0, 122, 0.28);
         }
 
-        /* ==========================================================================
-           5. RESPONSIVE MOBILE
-           ========================================================================== */
-        /* @media (max-width: 640px) {
-            .hud-bar {
-                padding: 8px 10px;
-                gap: 6px;
-            }
-
-            .mode-switcher {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .mode-btn {
-                flex: 1;
-                text-align: center;
-            }
-
-            .hud-right {
-                width: 100%;
-                justify-content: space-between;
-                gap: 6px;
-            }
-
-            .coin-pill {
-                padding: 4px 8px;
-                gap: 4px;
-            }
-
-            .coin-amount {
-                font-size: 12px;
-            }
-
-            .stat-value {
-                font-size: 15px;
-            }
-
-            .hud-extra-pill {
-                padding: 5px 8px;
-                font-size: 11px;
-            }
-
-            .icon-btn {
-                width: 32px;
-                height: 32px;
-            }
-
-            .overlay-actions {
-                flex-direction: column;
-            }
-
-            .shop-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .shop-scroll,
-            .overlay-scroll {
-                padding: 16px;
-            }
-        } */
-
         @media (max-width: 768px) {
             .game-stage {
-                padding: calc(18px + var(--safe-top)) 8px calc(6px + var(--safe-bottom)) 8px;
+                padding: calc(14px + var(--safe-top)) 8px calc(6px + var(--safe-bottom)) 8px;
                 gap: 6px;
             }
 
@@ -740,14 +608,13 @@
             .overlay-actions {
                 flex-direction: row;
             }
-        }
 
-        @media (max-width: 768px) {
             .hud-right {
                 width: 100%;
                 justify-content: flex-start;
                 gap: 6px;
             }
+
             .hud-game-sub {
                 margin-top: 6px;
             }
@@ -757,9 +624,7 @@
 
 <body>
 
-    <!-- ================= FULL-SCREEN FRUIT SLASH GAME STAGE ================= -->
     <section class="game-stage">
-        <!-- Top HUD Bar -->
         <div class="led-border hud-bar">
             <div class="hud-left">
                 <div>
@@ -769,7 +634,6 @@
                     <span id="hud-game-subtitle" class="hud-game-sub">Chế độ Classic (3 Mạng)</span>
                 </div>
 
-                <!-- Mode Switcher -->
                 <div class="mode-switcher">
                     <button onclick="App.selectMode('classic', true)" id="btn-mode-classic" class="mode-btn active">
                         CLASSIC (3 Mạng)
@@ -780,7 +644,6 @@
                 </div>
             </div>
 
-            <!-- Live Score, Coins & Controls -->
             <div class="hud-right">
                 <div onclick="App.toggleShop(true)" class="glass-pill coin-pill" title="Cửa Hàng Skin Lưỡi Kiếm">
                     <div class="coin-badge">¢</div>
@@ -835,23 +698,12 @@
             </div>
         </div>
 
-        <!-- Interactive HTML5 Canvas Stage -->
         <div id="canvas-wrapper" class="led-border">
             <canvas id="game-canvas"></canvas>
 
-            <!-- START SCREEN OVERLAY (Hiện mặc định khi mở app) -->
             <div id="start-overlay" class="overlay-backdrop">
                 <div class="led-border overlay-card">
                     <div class="overlay-scroll no-scrollbar">
-                        <!-- <div class="start-art">
-                            <div class="slash-beam"></div>
-                            <div class="fruit-emoji-row">
-                                <span style="transform: rotate(-14deg);">🍉</span>
-                                <span style="transform: translateY(6px);">🍊</span>
-                                <span style="transform: rotate(14deg);">🍑</span>
-                            </div>
-                        </div> -->
-
                         <div>
                             <h2 class="title-futuristic text-gradient-neon" style="font-size: 26px; line-height: 1.15;">
                                 FRUIT SLASH
@@ -862,7 +714,6 @@
                             </p>
                         </div>
 
-                        <!-- Chọn chế độ chơi ngay tại màn hình chờ -->
                         <div class="start-mode-grid">
                             <button onclick="App.selectMode('classic', false)" id="start-mode-classic"
                                 class="start-mode-card active">
@@ -903,7 +754,6 @@
                 </div>
             </div>
 
-            <!-- PAUSE / GAME OVER OVERLAY -->
             <div id="canvas-overlay" class="overlay-backdrop hidden">
                 <div class="led-border overlay-card">
                     <div class="overlay-scroll no-scrollbar">
@@ -946,7 +796,6 @@
         </div>
     </section>
 
-    <!-- ================= SKINS SHOP MODAL ================= -->
     <div id="shop-modal" class="modal-backdrop hidden">
         <div class="led-border shop-card">
             <div class="shop-scroll no-scrollbar">
@@ -983,11 +832,7 @@
         </div>
     </div>
 
-    <!-- ================= GAME ENGINE & AUDIO SCRIPT ================= -->
     <script>
-        /* ============================================================================
-         * 1. WEB AUDIO API SOUND ENGINE (100% Offline)
-         * ============================================================================ */
         const Sound = {
             ctx: null,
             muted: false,
@@ -1121,9 +966,6 @@
             }
         };
 
-        /* ============================================================================
-         * 2. SKINS & PERSISTENT STORAGE
-         * ============================================================================ */
         const SKINS = {
             sunset: {
                 id: 'sunset',
@@ -1227,9 +1069,6 @@
             }
         };
 
-        /* ============================================================================
-         * 3. VISUAL FX ENGINE (Particles, Splatters, Shockwaves, Floating Text)
-         * ============================================================================ */
         const FX = {
             particles: [],
             texts: [],
@@ -1395,9 +1234,6 @@
             }
         };
 
-        /* ============================================================================
-         * 4. FRUIT SLASH NEON GAME LOGIC
-         * ============================================================================ */
         const FRUIT_TYPES = [
             { id: 'watermelon', name: 'Dưa Hấu Hồng', r: 36, outer: '#ff007a', inner: '#ff2a5f', seed: '#1a0626', points: 10 },
             { id: 'orange', name: 'Cam Neon', r: 31, outer: '#ff6a00', inner: '#ff9e00', seed: '#fff0b3', points: 12 },
@@ -1753,7 +1589,6 @@
             render(ctx, w, h) {
                 FX.renderSplatters(ctx);
 
-                // Fever Gauge Bar
                 const barW = Math.min(260, w * 0.62);
                 const barX = (w - barW) / 2;
                 ctx.save();
@@ -1899,9 +1734,6 @@
             }
         };
 
-        /* ============================================================================
-         * 5. MAIN APP CONTROLLER & CANVAS ENGINE
-         * ============================================================================ */
         const App = {
             canvas: null,
             ctx: null,
