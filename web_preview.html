@@ -980,6 +980,20 @@
     ::-webkit-scrollbar-corner {
       background: transparent;
     }
+    body.mobile-fullscreen .app-header,
+    body.mobile-fullscreen .mobile-tabs,
+    body.mobile-fullscreen #consoleDrawer {
+      display: none !important;
+    }
+
+    body.mobile-fullscreen .preview-pane {
+      padding: 0 !important;
+    }
+
+    body.mobile-fullscreen .preview-card {
+      border-radius: 0 !important;
+      border: none !important;
+    }
 
     @media (max-width: 960px) {
       .mobile-tabs {
@@ -1004,6 +1018,16 @@
         display: none !important;
       }
     }
+    /* @media (max-width: 960px) {
+      .splitter,
+      #btnLayoutToggle,
+      #btnFullscreen,
+      .vp-group,
+      .code-stats,
+      .badge-saved {
+        display: none !important;
+      }
+    } */
   </style>
 </head>
 
@@ -1887,18 +1911,26 @@ console.log('Website mẫu đã sẵn sàng!');`
       const editorsPane = document.getElementById('editorsPane');
       const splitter = document.getElementById('splitterBar');
       const btn = document.getElementById('btnFullscreen');
+      const isMobile = window.innerWidth <= 960;
       isFullscreenPreview = !isFullscreenPreview;
 
       if (isFullscreenPreview) {
-        editorsPane.classList.add('hidden');
-        splitter.classList.add('hidden');
+        if (isMobile) {
+          document.body.classList.add('mobile-fullscreen');
+        } else {
+          editorsPane.classList.add('hidden');
+          splitter.classList.add('hidden');
+        }
         btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg> Thu nhỏ`;
         showToast('🖥️ Đang xem trước toàn màn hình');
       } else {
-        editorsPane.classList.remove('hidden');
-        splitter.classList.remove('hidden');
+        document.body.classList.remove('mobile-fullscreen');
+        if (!isMobile) {
+          editorsPane.classList.remove('hidden');
+          splitter.classList.remove('hidden');
+          requestAnimationFrame(() => ['html', 'css', 'js'].forEach(syncCustomScrollbar));
+        }
         btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg> Phóng to`;
-        requestAnimationFrame(() => ['html', 'css', 'js'].forEach(syncCustomScrollbar));
       }
     }
 
@@ -1965,8 +1997,10 @@ console.log('Website mẫu đã sẵn sàng!');`
       ];
 
       if (isMobile) {
+        document.body.classList.toggle('mobile-fullscreen', isFullscreenPreview);
         switchMobileTab(currentMobileTab, false);
       } else {
+        document.body.classList.remove('mobile-fullscreen');
         panels.forEach(p => p.classList.remove('hidden'));
         previewPane.classList.remove('hidden');
         if (isFullscreenPreview) {
