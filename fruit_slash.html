@@ -967,17 +967,18 @@
         };
 
         const SKINS = {
+
             sunset: {
                 id: 'sunset',
-                name: 'Sunset Neon (Cam - Hồng - Tím)',
-                desc: 'Dải màu chuẩn Cam rực lửa, Hồng cánh sen & Tím',
+                name: 'Red Blade (Đỏ Rực)',
+                desc: 'Lưỡi kiếm ánh đỏ phát sáng sắc lẹm',
                 price: 0,
-                colors: ['#ff6a00', '#ff007a', '#9d00ff'],
-                primary: '#ff007a'
+                colors: ['#ff0022', '#ff2a4b', '#ff0022'],
+                primary: '#ff0022'
             },
             solar: {
                 id: 'solar',
-                name: 'Solar Flare (Vàng - Cam - Đỏ)',
+                name: 'Solar Flare (Hoàng Kim - Cam - Đỏ)',
                 desc: 'Ngọn lửa Mặt Trời Hoàng Kim & Cam Hồng rực cháy',
                 price: 250,
                 colors: ['#ffaa00', '#ff6a00', '#ff0055'],
@@ -985,11 +986,11 @@
             },
             plasma: {
                 id: 'plasma',
-                name: 'Plasma Magenta (Hồng - Tím)',
-                desc: 'Năng lượng Hồng Điện Tử & Tím Huyền Bí',
+                name: 'Plasma Magenta (Cam - Hồng - Tím)',
+                desc: 'Năng lượng Cam rực lửa & Hồng Điện Tử & Tím Huyền Bí',
                 price: 500,
-                colors: ['#ff007a', '#e100ff', '#8a2be2'],
-                primary: '#e100ff'
+                colors: ['#ff6a00', '#ff007a', '#9d00ff'],
+                primary: '#ff007a'
             },
             vortex: {
                 id: 'vortex',
@@ -1363,8 +1364,18 @@
             },
 
             onPointerMove(x, y) {
-                this.bladeTrail.push({ x, y, life: 0.2 });
-                if (this.bladeTrail.length > 18) this.bladeTrail.shift();
+                const last = this.bladeTrail[this.bladeTrail.length - 1];
+                if (last) {
+                    const dist = Math.hypot(x - last.x, y - last.y);
+                    if (dist < 3) return;
+                    if (dist > 220) {
+                        this.bladeTrail = [{ x, y, life: 0.22 }];
+                        return;
+                    }
+                }
+
+                this.bladeTrail.push({ x, y, life: 0.22 });
+                if (this.bladeTrail.length > 26) this.bladeTrail.shift();
 
                 if (this.bladeTrail.length >= 2) {
                     const p1 = this.bladeTrail[this.bladeTrail.length - 2];
@@ -1586,6 +1597,101 @@
                 }
             },
 
+            drawBladeTrail(ctx) {
+                if (this.bladeTrail.length < 2) return;
+
+                let pts = this.bladeTrail;
+                if (pts.length >= 3) {
+                    const smooth = [pts[0]];
+                    for (let i = 0; i < pts.length - 1; i++) {
+                        const p0 = pts[i];
+                        const p1 = pts[i + 1];
+                        smooth.push({
+                            x: p0.x * 0.75 + p1.x * 0.25,
+                            y: p0.y * 0.75 + p1.y * 0.25,
+                            life: p0.life * 0.75 + p1.life * 0.25
+                        });
+                        smooth.push({
+                            x: p0.x * 0.25 + p1.x * 0.75,
+                            y: p0.y * 0.25 + p1.y * 0.75,
+                            life: p0.life * 0.25 + p1.life * 0.75
+                        });
+                    }
+                    smooth.push(pts[pts.length - 1]);
+                    pts = smooth;
+                }
+
+                const n = pts.length;
+                const skin = Store.getSkin();
+
+                // Hàm tạo dải kiếm liền mạch (thuôn nhọn từ đuôi đến đầu)
+                const buildRibbonPath = (maxHalfWidth) => {
+                    const left = [];
+                    const right = [];
+                    let lastNx = 0, lastNy = 1;
+
+                    for (let i = 0; i < n; i++) {
+                        const p = pts[i];
+                        const prev = pts[Math.max(0, i - 1)];
+                        const next = pts[Math.min(n - 1, i + 1)];
+                        const dx = next.x - prev.x;
+                        const dy = next.y - prev.y;
+                        const len = Math.hypot(dx, dy);
+
+                        let nx = lastNx;
+                        let ny = lastNy;
+                        if (len > 0.001) {
+                            nx = -dy / len;
+                            ny = dx / len;
+                            lastNx = nx;
+                            lastNy = ny;
+                        }
+
+                        const ratio = i / (n - 1);
+                        const lifeFactor = Math.min(1, p.life / 0.12);
+                        const halfW = maxHalfWidth * Math.pow(ratio, 1.15) * lifeFactor;
+
+                        left.push({ x: p.x + nx * halfW, y: p.y + ny * halfW });
+                        right.push({ x: p.x - nx * halfW, y: p.y - ny * halfW });
+                    }
+
+                    ctx.beginPath();
+                    ctx.moveTo(left[0].x, left[0].y);
+                    for (let i = 1; i < n; i++) ctx.lineTo(left[i].x, left[i].y);
+                    for (let i = n - 1; i >= 0; i--) ctx.lineTo(right[i].x, right[i].y);
+                    ctx.closePath();
+                };
+
+                // Tạo dải màu gradient liền mạch dọc theo cả đường chém
+                const head = pts[n - 1];
+                const tail = pts[0];
+                const grad = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+                const cols = skin.colors;
+                const shift = skin.dynamicWarm ? Math.floor(performance.now() / 120) : 0;
+                for (let i = 0; i < cols.length; i++) {
+                    const stop = cols.length === 1 ? 0 : i / (cols.length - 1);
+                    grad.addColorStop(stop, cols[(i + shift) % cols.length]);
+                }
+
+                ctx.save();
+
+                // LỚP 1: Vẽ toàn bộ vệt sáng Neon bên ngoài thành 1 khối liền
+                buildRibbonPath(8.5);
+                ctx.fillStyle = grad;
+                ctx.shadowColor = skin.primary;
+                ctx.shadowBlur = 18;
+                ctx.fill();
+
+                // LỚP 2: Vẽ toàn bộ lõi trắng đè lên trên sau cùng (không bị đứt khúc)
+                buildRibbonPath(3.2);
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = '#ffffff';
+                ctx.shadowBlur = 6;
+                ctx.fill();
+
+                ctx.restore();
+            },
+
             render(ctx, w, h) {
                 FX.renderSplatters(ctx);
 
@@ -1633,35 +1739,7 @@
                     ctx.restore();
                 }
 
-                if (this.bladeTrail.length > 1) {
-                    const skin = Store.getSkin();
-                    ctx.save();
-                    for (let i = 1; i < this.bladeTrail.length; i++) {
-                        const p1 = this.bladeTrail[i - 1];
-                        const p2 = this.bladeTrail[i];
-                        const ratio = i / this.bladeTrail.length;
-                        ctx.beginPath();
-                        ctx.moveTo(p1.x, p1.y);
-                        ctx.lineTo(p2.x, p2.y);
-                        ctx.lineCap = 'round';
-                        ctx.lineWidth = ratio * 13;
-                        const strokeColor = skin.dynamicWarm
-                            ? skin.colors[i % skin.colors.length]
-                            : skin.primary;
-                        ctx.strokeStyle = strokeColor;
-                        ctx.shadowColor = strokeColor;
-                        ctx.shadowBlur = 16;
-                        ctx.stroke();
-
-                        ctx.beginPath();
-                        ctx.moveTo(p1.x, p1.y);
-                        ctx.lineTo(p2.x, p2.y);
-                        ctx.lineWidth = ratio * 4.5;
-                        ctx.strokeStyle = '#ffffff';
-                        ctx.stroke();
-                    }
-                    ctx.restore();
-                }
+                this.drawBladeTrail(ctx);
             },
 
             drawFruitWhole(ctx, t, r) {
