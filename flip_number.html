@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +11,7 @@
             --flap-h: 60px;
             --font-s: 36px;
             --gap-x: 4px;
+            --flip-half-duration: 0.18s;
         }
 
         body {
@@ -20,6 +22,7 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
+            min-height: 100dvh;
             margin: 0;
             padding: 20px;
             box-sizing: border-box;
@@ -41,7 +44,8 @@
             gap: 20px;
         }
 
-        .word-group, .number-group {
+        .word-group,
+        .number-group {
             display: flex;
             gap: var(--gap-x);
             justify-content: center;
@@ -49,25 +53,34 @@
 
         @media (max-width: 768px) {
             :root {
-                --flap-w: 26px;
-                --flap-h: 40px;
-                --font-s: 24px;
+                --flap-w: min(38px, 8.6vw);
+                --flap-h: min(38px, 8.6dvh);
+                --font-s: calc(var(--flap-h) * 0.62);
                 --gap-x: 2px;
             }
 
+            body {
+                padding: 12px 8px;
+            }
+
             #board {
-                gap: 25px;
+                gap: 0;
             }
 
             .row {
                 flex-direction: column;
-                gap: 8px;
-                padding-bottom: 15px;
+                gap: 4px;
+                padding: 6px 0;
                 border-bottom: 1px solid #21262d;
+            }
+
+            .row:first-child {
+                padding-top: 0;
             }
 
             .row:last-child {
                 border-bottom: none;
+                padding-bottom: 0;
             }
         }
 
@@ -78,7 +91,7 @@
             font-size: var(--font-s);
             font-weight: bold;
             perspective: 1000px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
             background-color: #161b22;
         }
 
@@ -104,43 +117,73 @@
             border-bottom: 1px solid #000;
         }
 
-        .top span { top: 0; }
+        .top span {
+            top: 0;
+        }
 
         .bottom {
             bottom: 0;
             border-top: 1px solid #0d1117;
         }
 
-        .bottom span { bottom: 0; }
+        .bottom span {
+            bottom: 0;
+        }
 
-        .flap-top, .flap-bottom {
+        .flap-top,
+        .flap-bottom {
             z-index: 10;
+            backface-visibility: hidden;
+            will-change: transform;
         }
 
         .flap-top {
             transform-origin: bottom;
-            animation: flipDown 0.25s linear forwards;
+            animation: flipDown var(--flip-half-duration) ease-in forwards;
         }
 
         .flap-bottom {
+            z-index: 11;
             transform-origin: top;
             transform: rotateX(90deg);
-            animation: flipUp 0.25s linear 0.25s forwards;
+            opacity: 0;
+            animation: flipUp var(--flip-half-duration) ease-out var(--flip-half-duration) forwards;
         }
 
         @keyframes flipDown {
-            0% { transform: rotateX(0deg); }
-            100% { transform: rotateX(-90deg); }
+            0% {
+                transform: rotateX(0deg);
+                opacity: 1;
+            }
+
+            99% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: rotateX(-90deg);
+                opacity: 0;
+            }
         }
 
         @keyframes flipUp {
-            0% { transform: rotateX(90deg); }
-            100% { transform: rotateX(0deg); }
+            0% {
+                transform: rotateX(90deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: rotateX(0deg);
+                opacity: 1;
+            }
         }
 
-        .static-text .half { color: #8b949e; }
+        .static-text .half {
+            color: #8b949e;
+        }
     </style>
 </head>
+
 <body>
 
     <div id="board"></div>
@@ -150,18 +193,35 @@
         const board = document.getElementById("board");
 
         const counters = [2000, 2000, 2000, 2000, 2000];
-        const numberElements = [];
+        const numberFlaps = [];
 
         function createFlap(char, isStatic = false) {
-            const flap = document.createElement('div');
-            flap.className = `split-flap ${isStatic ? 'static-text' : ''}`;
-            flap.dataset.char = char;
+            const el = document.createElement('div');
+            el.className = `split-flap ${isStatic ? 'static-text' : ''}`;
+            el.dataset.char = char;
 
-            flap.innerHTML = `
-                <div class="half top"><span>${char}</span></div>
-                <div class="half bottom"><span>${char}</span></div>
-            `;
-            return flap;
+            const topHalf = document.createElement('div');
+            topHalf.className = 'half top';
+            const topSpan = document.createElement('span');
+            topSpan.textContent = char;
+            topHalf.appendChild(topSpan);
+
+            const bottomHalf = document.createElement('div');
+            bottomHalf.className = 'half bottom';
+            const bottomSpan = document.createElement('span');
+            bottomSpan.textContent = char;
+            bottomHalf.appendChild(bottomSpan);
+
+            el.appendChild(topHalf);
+            el.appendChild(bottomHalf);
+
+            return {
+                el,
+                topSpan,
+                bottomSpan,
+                currentChar: char,
+                flipId: 0
+            };
         }
 
         function initBoard() {
@@ -171,8 +231,8 @@
 
                 const wordGroup = document.createElement('div');
                 wordGroup.className = 'word-group';
-                for (let char of word) {
-                    wordGroup.appendChild(createFlap(char, true));
+                for (const char of word) {
+                    wordGroup.appendChild(createFlap(char, true).el);
                 }
                 rowDiv.appendChild(wordGroup);
 
@@ -181,27 +241,37 @@
 
                 const initialNumStr = counters[rowIndex].toString().padStart(6, '0');
                 const rowDigits = [];
-                for (let char of initialNumStr) {
+                for (const char of initialNumStr) {
                     const digitFlap = createFlap(char);
-                    numberGroup.appendChild(digitFlap);
+                    numberGroup.appendChild(digitFlap.el);
                     rowDigits.push(digitFlap);
                 }
 
-                numberElements.push(rowDigits);
+                numberFlaps.push(rowDigits);
                 rowDiv.appendChild(numberGroup);
                 board.appendChild(rowDiv);
             });
         }
 
-        function triggerFlip(flapDOM, oldChar, newChar) {
-            if (oldChar === newChar) return;
+        function triggerFlip(flap, newChar) {
+            if (flap.currentChar === newChar) return;
 
-            flapDOM.dataset.char = newChar;
+            const oldChar = flap.currentChar;
+            flap.currentChar = newChar;
+            flap.el.dataset.char = newChar;
+            flap.flipId += 1;
+            const currentFlipId = flap.flipId;
 
-            const topSpan = flapDOM.querySelector('.top span');
-            const bottomSpan = flapDOM.querySelector('.bottom span');
+            flap.el.querySelectorAll('.flap-top, .flap-bottom').forEach(node => node.remove());
 
-            topSpan.innerText = newChar;
+            if (document.hidden) {
+                flap.topSpan.textContent = newChar;
+                flap.bottomSpan.textContent = newChar;
+                return;
+            }
+
+            flap.topSpan.textContent = newChar;
+            flap.bottomSpan.textContent = oldChar;
 
             const flapTop = document.createElement('div');
             flapTop.className = 'half top flap-top';
@@ -211,26 +281,24 @@
             flapBottom.className = 'half bottom flap-bottom';
             flapBottom.innerHTML = `<span>${newChar}</span>`;
 
-            flapDOM.appendChild(flapTop);
-            flapDOM.appendChild(flapBottom);
-
-            setTimeout(() => {
-                bottomSpan.innerText = newChar;
+            flapBottom.addEventListener('animationend', () => {
+                if (flap.flipId !== currentFlipId) return;
+                flap.bottomSpan.textContent = newChar;
                 flapTop.remove();
                 flapBottom.remove();
-            }, 500);
+            }, { once: true });
+
+            flap.el.appendChild(flapTop);
+            flap.el.appendChild(flapBottom);
         }
 
         function updateCounters() {
             for (let i = 0; i < counters.length; i++) {
-                const oldStr = counters[i].toString().padStart(6, '0');
                 counters[i]++;
                 const newStr = counters[i].toString().padStart(6, '0');
 
                 for (let j = 0; j < 6; j++) {
-                    if (oldStr[j] !== newStr[j]) {
-                        triggerFlip(numberElements[i][j], oldStr[j], newStr[j]);
-                    }
+                    triggerFlip(numberFlaps[i][j], newStr[j]);
                 }
             }
         }
@@ -239,4 +307,5 @@
         setInterval(updateCounters, 500);
     </script>
 </body>
+
 </html>
