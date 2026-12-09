@@ -1,4 +1,4 @@
-<!-- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -23,7 +23,7 @@
             margin: 0;
             padding: 20px;
             box-sizing: border-box;
-            overflow-x: hidden; 
+            overflow-x: hidden;
         }
 
         #board {
@@ -54,23 +54,23 @@
                 --font-s: 24px;
                 --gap-x: 2px;
             }
-            
+
             #board {
                 gap: 25px;
             }
 
             .row {
-                flex-direction: column; 
+                flex-direction: column;
                 gap: 8px;
                 padding-bottom: 15px;
-                border-bottom: 1px solid #21262d; 
+                border-bottom: 1px solid #21262d;
             }
 
             .row:last-child {
                 border-bottom: none;
             }
         }
-        
+
         .split-flap {
             position: relative;
             width: var(--flap-w);
@@ -137,7 +137,7 @@
             0% { transform: rotateX(90deg); }
             100% { transform: rotateX(0deg); }
         }
-        
+
         .static-text .half { color: #8b949e; }
     </style>
 </head>
@@ -148,8 +148,8 @@
     <script>
         const words = ["USER", "SERVICE", "DEPLOYMENT", "REQUEST", "LOG"];
         const board = document.getElementById("board");
-        
-        const counters = [2000, 2000, 2000, 2000, 2000]; 
+
+        const counters = [2000, 2000, 2000, 2000, 2000];
         const numberElements = [];
 
         function createFlap(char, isStatic = false) {
@@ -176,10 +176,9 @@
                 }
                 rowDiv.appendChild(wordGroup);
 
-                // Nhóm số động
                 const numberGroup = document.createElement('div');
                 numberGroup.className = 'number-group';
-                
+
                 const initialNumStr = counters[rowIndex].toString().padStart(6, '0');
                 const rowDigits = [];
                 for (let char of initialNumStr) {
@@ -187,7 +186,7 @@
                     numberGroup.appendChild(digitFlap);
                     rowDigits.push(digitFlap);
                 }
-                
+
                 numberElements.push(rowDigits);
                 rowDiv.appendChild(numberGroup);
                 board.appendChild(rowDiv);
@@ -225,302 +224,13 @@
         function updateCounters() {
             for (let i = 0; i < counters.length; i++) {
                 const oldStr = counters[i].toString().padStart(6, '0');
-                counters[i]++; 
+                counters[i]++;
                 const newStr = counters[i].toString().padStart(6, '0');
 
                 for (let j = 0; j < 6; j++) {
                     if (oldStr[j] !== newStr[j]) {
                         triggerFlip(numberElements[i][j], oldStr[j], newStr[j]);
                     }
-                }
-            }
-        }
-
-        initBoard();
-        setInterval(updateCounters, 500);
-    </script>
-</body>
-</html> -->
-
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flip Number</title>
-    <style>
-        :root {
-            --flap-w: 40px;
-            --flap-h: 60px;
-            --font-s: 36px;
-            --gap-x: 4px;
-            --flip-half-duration: 0.18s;
-        }
-
-        body {
-            background-color: #0d1117;
-            color: #c9d1d9;
-            font-family: 'Courier New', Courier, monospace;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-            box-sizing: border-box;
-            overflow-x: hidden;
-        }
-
-        #board {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            width: 100%;
-            max-width: fit-content;
-        }
-
-        .row {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .word-group, .number-group {
-            display: flex;
-            gap: var(--gap-x);
-            justify-content: center;
-        }
-
-        @media (max-width: 768px) {
-            :root {
-                --flap-w: 26px;
-                --flap-h: 40px;
-                --font-s: 24px;
-                --gap-x: 2px;
-            }
-
-            #board {
-                gap: 25px;
-            }
-
-            .row {
-                flex-direction: column;
-                gap: 8px;
-                padding-bottom: 15px;
-                border-bottom: 1px solid #21262d;
-            }
-
-            .row:last-child {
-                border-bottom: none;
-                padding-bottom: 0;
-            }
-        }
-
-        .split-flap {
-            position: relative;
-            width: var(--flap-w);
-            height: var(--flap-h);
-            font-size: var(--font-s);
-            font-weight: bold;
-            perspective: 1000px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
-            background-color: #161b22;
-        }
-
-        .half {
-            position: absolute;
-            width: 100%;
-            height: 50%;
-            background-color: #21262d;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            color: #58a6ff;
-        }
-
-        .half span {
-            position: absolute;
-            height: var(--flap-h);
-            line-height: var(--flap-h);
-        }
-
-        .top {
-            top: 0;
-            border-bottom: 1px solid #000;
-        }
-
-        .top span { top: 0; }
-
-        .bottom {
-            bottom: 0;
-            border-top: 1px solid #0d1117;
-        }
-
-        .bottom span { bottom: 0; }
-
-        .flap-top, .flap-bottom {
-            z-index: 10;
-            backface-visibility: hidden;
-            will-change: transform;
-        }
-
-        .flap-top {
-            transform-origin: bottom;
-            animation: flipDown var(--flip-half-duration) ease-in forwards;
-        }
-
-        .flap-bottom {
-            z-index: 11;
-            transform-origin: top;
-            transform: rotateX(90deg);
-            opacity: 0;
-            animation: flipUp var(--flip-half-duration) ease-out var(--flip-half-duration) forwards;
-        }
-
-        @keyframes flipDown {
-            0% {
-                transform: rotateX(0deg);
-                opacity: 1;
-            }
-            99% {
-                opacity: 1;
-            }
-            100% {
-                transform: rotateX(-90deg);
-                opacity: 0;
-            }
-        }
-
-        @keyframes flipUp {
-            0% {
-                transform: rotateX(90deg);
-                opacity: 1;
-            }
-            100% {
-                transform: rotateX(0deg);
-                opacity: 1;
-            }
-        }
-
-        .static-text .half { color: #8b949e; }
-    </style>
-</head>
-<body>
-
-    <div id="board"></div>
-
-    <script>
-        const words = ["USER", "SERVICE", "DEPLOYMENT", "REQUEST", "LOG"];
-        const board = document.getElementById("board");
-
-        const counters = [2000, 2000, 2000, 2000, 2000];
-        const numberFlaps = [];
-
-        function createFlap(char, isStatic = false) {
-            const el = document.createElement('div');
-            el.className = `split-flap ${isStatic ? 'static-text' : ''}`;
-            el.dataset.char = char;
-
-            const topHalf = document.createElement('div');
-            topHalf.className = 'half top';
-            const topSpan = document.createElement('span');
-            topSpan.textContent = char;
-            topHalf.appendChild(topSpan);
-
-            const bottomHalf = document.createElement('div');
-            bottomHalf.className = 'half bottom';
-            const bottomSpan = document.createElement('span');
-            bottomSpan.textContent = char;
-            bottomHalf.appendChild(bottomSpan);
-
-            el.appendChild(topHalf);
-            el.appendChild(bottomHalf);
-
-            return {
-                el,
-                topSpan,
-                bottomSpan,
-                currentChar: char,
-                flipId: 0
-            };
-        }
-
-        function initBoard() {
-            words.forEach((word, rowIndex) => {
-                const rowDiv = document.createElement('div');
-                rowDiv.className = 'row';
-
-                const wordGroup = document.createElement('div');
-                wordGroup.className = 'word-group';
-                for (const char of word) {
-                    wordGroup.appendChild(createFlap(char, true).el);
-                }
-                rowDiv.appendChild(wordGroup);
-
-                const numberGroup = document.createElement('div');
-                numberGroup.className = 'number-group';
-
-                const initialNumStr = counters[rowIndex].toString().padStart(6, '0');
-                const rowDigits = [];
-                for (const char of initialNumStr) {
-                    const digitFlap = createFlap(char);
-                    numberGroup.appendChild(digitFlap.el);
-                    rowDigits.push(digitFlap);
-                }
-
-                numberFlaps.push(rowDigits);
-                rowDiv.appendChild(numberGroup);
-                board.appendChild(rowDiv);
-            });
-        }
-
-        function triggerFlip(flap, newChar) {
-            if (flap.currentChar === newChar) return;
-
-            const oldChar = flap.currentChar;
-            flap.currentChar = newChar;
-            flap.el.dataset.char = newChar;
-            flap.flipId += 1;
-            const currentFlipId = flap.flipId;
-
-            flap.el.querySelectorAll('.flap-top, .flap-bottom').forEach(node => node.remove());
-
-            if (document.hidden) {
-                flap.topSpan.textContent = newChar;
-                flap.bottomSpan.textContent = newChar;
-                return;
-            }
-
-            flap.topSpan.textContent = newChar;
-            flap.bottomSpan.textContent = oldChar;
-
-            const flapTop = document.createElement('div');
-            flapTop.className = 'half top flap-top';
-            flapTop.innerHTML = `<span>${oldChar}</span>`;
-
-            const flapBottom = document.createElement('div');
-            flapBottom.className = 'half bottom flap-bottom';
-            flapBottom.innerHTML = `<span>${newChar}</span>`;
-
-            flapBottom.addEventListener('animationend', () => {
-                if (flap.flipId !== currentFlipId) return;
-                flap.bottomSpan.textContent = newChar;
-                flapTop.remove();
-                flapBottom.remove();
-            }, { once: true });
-
-            flap.el.appendChild(flapTop);
-            flap.el.appendChild(flapBottom);
-        }
-
-        function updateCounters() {
-            for (let i = 0; i < counters.length; i++) {
-                counters[i]++;
-                const newStr = counters[i].toString().padStart(6, '0');
-
-                for (let j = 0; j < 6; j++) {
-                    triggerFlip(numberFlaps[i][j], newStr[j]);
                 }
             }
         }
