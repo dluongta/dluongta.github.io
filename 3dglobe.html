@@ -30,9 +30,6 @@
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
         }
 
-        /* ==========================================================================
-           MÀN HÌNH LOADING OVERLAY MƯỢT MÀ (CHỈ GIỮ THANH %)
-           ========================================================================== */
         #loader-overlay {
             position: fixed;
             inset: 0;
@@ -88,15 +85,12 @@
         .progress-fill {
             width: 0%;
             height: 100%;
-            background: linear-gradient(90deg, #0ea5e9, #a855f7);
+            background: #0ea5e9;
             border-radius: 999px;
             transition: width 0.18s ease-out;
             box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
         }
 
-        /* ==========================================================================
-           CANVAS & BẢNG ĐIỀU KHIỂN
-           ========================================================================== */
         #canvas-container {
             position: absolute;
             inset: 0;
@@ -126,7 +120,6 @@
             height: 100%;
         }
 
-        /* Bảng điều khiển gọn gàng ở góc trên bên phải */
         .controls-wrapper {
             position: fixed;
             top: 12px;
@@ -190,7 +183,6 @@
             color: #cbd5e1;
         }
 
-        /* Nút bấm trong Grid */
         button {
             font-family: inherit;
             cursor: pointer;
@@ -229,7 +221,7 @@
             padding: 6px 8px;
             border-radius: 7px;
             border: 1px solid rgba(99, 102, 241, 0.4);
-            background: linear-gradient(135deg, #0ea5e9, #6366f1);
+            background: #0ea5e9;
             color: #ffffff;
             font-size: 11px;
             font-weight: 500;
@@ -250,7 +242,6 @@
             transform: scale(0.95);
         }
 
-        /* Thanh trượt (Range Slider) */
         .slider-group {
             display: flex;
             flex-direction: column;
@@ -299,7 +290,6 @@
             box-shadow: 0 0 10px #38bdf8;
         }
 
-        /* Dòng Reset View */
         .controls-footer {
             display: flex;
             align-items: center;
@@ -323,14 +313,6 @@
             text-underline-offset: 3px;
         }
 
-        .loader-info {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            width: 220px;
-        }
-
         @keyframes globe-spin {
             0% {
                 transform: rotate(0deg);
@@ -347,10 +329,10 @@
             margin-bottom: 12px;
             border-radius: 50%;
             background: conic-gradient(
-                from 0deg, 
-                #38bdf8 0deg, 
-                #38bdf8 90deg, 
-                #334155 90deg, 
+                from 0deg,
+                #38bdf8 0deg,
+                #38bdf8 90deg,
+                #334155 90deg,
                 #334155 360deg
             );
             -webkit-mask: radial-gradient(farthest-side, transparent 82%, #000 84%);
@@ -362,38 +344,30 @@
 </head>
 
 <body>
-
-    <!-- 1. Màn hình Preloader (Chỉ giữ thanh %) -->
     <div id="loader-overlay">
         <div class="loader-info">
-
-                <div class="tech-spinner"></div>
-
-                <div class="loader-text-row">
-                    <span>Initializing Globe</span>
-                    <span id="loader-percent" class="mono loader-percent">0%</span>
-                </div>
-                <div class="progress-track">
-                    <div id="loader-bar" class="progress-fill"></div>
-                </div>
+            <div class="tech-spinner"></div>
+            <div class="loader-text-row">
+                <span>Initializing Globe</span>
+                <span id="loader-percent" class="mono loader-percent">0%</span>
+            </div>
+            <div class="progress-track">
+                <div id="loader-bar" class="progress-fill"></div>
+            </div>
         </div>
     </div>
 
-    <!-- 2. Pure 2D Canvas Globe Container (Hỗ trợ kéo xoay & phóng to/thu nhỏ) -->
     <div id="canvas-container">
         <canvas id="globe-canvas"></canvas>
     </div>
 
-    <!-- 3. Interactive Controls -->
     <aside id="controls-wrapper" class="controls-wrapper">
         <div class="glass-panel">
             <div class="controls-header">
                 <span class="controls-title">Controls</span>
             </div>
 
-            <!-- Nút Rotate và Release Surge -->
             <div class="toggle-grid">
-
                 <button id="btn-autorotate" type="button" class="btn-toggle active-sky">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 512 512"
                         fill="currentColor" aria-hidden="true">
@@ -403,7 +377,6 @@
                     Rotate
                 </button>
 
-
                 <button id="btn-burst" type="button" class="btn-burst">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
                         fill="currentColor" aria-hidden="true">
@@ -411,10 +384,8 @@
                     </svg>
                     Release Surge
                 </button>
-
             </div>
 
-            <!-- Slider -->
             <div class="slider-group">
                 <div class="slider-header">
                     <span>Arc Spawn Rate</span>
@@ -423,7 +394,6 @@
                 <input id="slider-density" type="range" min="1" max="5" value="4">
             </div>
 
-            <!-- Reset Button -->
             <div class="controls-footer">
                 <button id="btn-reset" type="button" class="btn-reset">Reset View</button>
             </div>
@@ -431,39 +401,22 @@
     </aside>
 
     <script>
-        // ============================================================================
-        // 1. CONTINENT POLYGONS & INLAND-CALIBRATED TECH HUBS DATA
-        // ============================================================================
         const CONTINENT_POLYGONS = [
-            // Bắc Mỹ
             [[-168, 65], [-140, 70], [-120, 74], [-85, 75], [-60, 65], [-53, 47], [-70, 42], [-81, 25], [-90, 20], [-84, 9], [-77, 8], [-92, 15], [-105, 20], [-117, 32], [-124, 48], [-140, 60], [-165, 60]],
-            // Greenland
             [[-55, 60], [-44, 60], [-20, 70], [-18, 81], [-50, 82], [-68, 76]],
-            // Nam Mỹ
             [[-80, 10], [-62, 10], [-50, 0], [-35, -6], [-38, -15], [-48, -28], [-58, -38], [-68, -54], [-75, -50], [-72, -35], [-70, -18], [-81, -5]],
-            // Châu Âu
             [[-10, 36], [5, 36], [15, 38], [28, 36], [35, 45], [60, 55], [60, 70], [28, 71], [10, 63], [5, 50], [-5, 48], [-10, 43]],
-            // Vương quốc Anh
             [[-10, 51], [2, 51], [0, 58], [-8, 58]],
-            // Châu Phi
             [[-17, 15], [-6, 35], [11, 37], [33, 31], [43, 12], [51, 11], [40, -10], [35, -25], [20, -35], [14, -22], [9, -2], [5, 5], [-8, 4]],
-            // Madagascar
             [[44, -13], [50, -13], [48, -25], [43, -25]],
-            // Châu Á
             [[28, 41], [45, 40], [55, 22], [72, 20], [78, 8], [88, 22], [100, 13], [104, 1], [109, 15], [122, 23], [122, 38], [132, 42], [142, 52], [170, 66], [178, 68], [105, 76], [65, 72], [60, 55], [35, 45]],
-            // Nhật Bản
             [[130, 31], [141, 35], [145, 44], [139, 41], [130, 34]],
-            // Đông Nam Á / Indonesia
             [[95, 5], [106, -6], [120, -8], [140, -5], [135, 2], [120, 18], [115, 6]],
-            // Châu Úc
             [[113, -22], [122, -14], [136, -12], [143, -11], [153, -25], [148, -38], [138, -35], [115, -34]],
-            // New Zealand
             [[166, -46], [178, -37], [175, -41], [168, -46]]
         ];
 
-        // Tọa độ các Hub đã được tinh chỉnh nằm sâu bên trong đa giác lục địa
         const RAW_TECH_HUBS = [
-            // Bắc Mỹ
             { lat: 39.5, lng: -116.0 },
             { lat: 41.5, lng: -77.5 },
             { lat: 47.5, lng: -119.0 },
@@ -471,14 +424,12 @@
             { lat: 45.0, lng: -79.5 },
             { lat: 23.5, lng: -101.0 },
             { lat: 54.0, lng: -110.0 },
-            // Nam Mỹ
             { lat: -21.0, lng: -49.0 },
             { lat: -33.5, lng: -61.5 },
             { lat: -32.0, lng: -68.0 },
             { lat: 4.7, lng: -73.0 },
             { lat: -10.0, lng: -55.0 },
             { lat: -14.0, lng: -72.0 },
-            // Châu Âu
             { lat: 53.5, lng: -2.5 },
             { lat: 47.5, lng: 2.5 },
             { lat: 51.5, lng: 11.5 },
@@ -489,7 +440,6 @@
             { lat: 52.0, lng: 20.0 },
             { lat: 50.5, lng: 30.5 },
             { lat: 56.5, lng: 38.0 },
-            // Trung Đông & Châu Phi
             { lat: 39.5, lng: 34.0 },
             { lat: 33.5, lng: 42.0 },
             { lat: 26.0, lng: 45.0 },
@@ -498,7 +448,6 @@
             { lat: 28.0, lng: 29.5 },
             { lat: -25.0, lng: 25.0 },
             { lat: 16.0, lng: 2.0 },
-            // Châu Á
             { lat: 15.5, lng: 77.5 },
             { lat: 21.0, lng: 76.0 },
             { lat: 28.0, lng: 78.0 },
@@ -512,7 +461,6 @@
             { lat: 31.5, lng: 117.5 },
             { lat: 25.0, lng: 113.5 },
             { lat: 48.0, lng: 106.0 },
-            // Châu Đại Dương
             { lat: -31.0, lng: 147.0 },
             { lat: -34.0, lng: 142.0 },
             { lat: -25.0, lng: 128.0 },
@@ -520,19 +468,16 @@
         ];
 
         const ARC_COLORS = [
-        { r: 255, g: 138, b: 0 },    // Cam (Neon Orange)
-        { r: 255, g: 51, b: 102 },   // Đỏ (Neon Red)
-        { r: 168, g: 85, b: 247 },   // Tím (Purple)
-        { r: 56, g: 189, b: 248 }    // Xanh dương (Sky Blue)
+            { r: 255, g: 138, b: 0 },
+            { r: 255, g: 51, b: 102 },
+            { r: 168, g: 85, b: 247 },
+            { r: 56, g: 189, b: 248 }
         ];
 
         const DENSITY_NAMES = ["Low", "Moderate", "Normal", "High", "Extreme"];
         const GLOBE_RADIUS = 100;
         const FOV_RAD = (45 * Math.PI) / 180;
 
-        // ============================================================================
-        // 2. PURE 3D MATH, LAND VERIFICATION & PROJECTION HELPERS
-        // ============================================================================
         function isPointInPolygon(lng, lat, polygon) {
             let inside = false;
             for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
@@ -552,7 +497,6 @@
             return false;
         }
 
-        // Kiểm tra điểm và 4 hướng xung quanh để đảm bảo Hub nằm trọn trên đất liền
         function isSafeInland(lng, lat) {
             if (!isLand(lng, lat)) return false;
             const margin = 1.2;
@@ -564,7 +508,6 @@
             );
         }
 
-        // Tự động dời bất kỳ điểm nào bị lệch ra biển vào vùng đất liền gần nhất
         function snapToGuaranteedLand(lat, lng) {
             if (isSafeInland(lng, lat)) return { lat, lng };
             if (isLand(lng, lat)) return { lat, lng };
@@ -665,9 +608,6 @@
             return { center, pts, t1: { x: t1x, y: t1y, z: t1z }, t2: { x: t2x, y: t2y, z: t2z } };
         }
 
-        // ============================================================================
-        // 3. STATE & RESPONSIVE CAMERA CONFIGURATION
-        // ============================================================================
         const canvas = document.getElementById('globe-canvas');
         const ctx = canvas.getContext('2d');
         const loaderOverlay = document.getElementById('loader-overlay');
@@ -758,13 +698,9 @@
             };
         }
 
-        // ============================================================================
-        // 4. CHUNKED ASYNC SCENE GENERATION (GẮN CHẶT HUB VÀO HẠT ĐẤT LIỀN)
-        // ============================================================================
         async function buildSceneDataAsync() {
             const yieldFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
 
-            // Bước 1: Khởi tạo Sao & Lưới kinh/vĩ tuyến (15%)
             for (let i = 0; i < 380; i++) {
                 const tint = Math.random();
                 let color = 'rgba(195, 220, 255, ';
@@ -803,7 +739,6 @@
             setProgressUI(15);
             await yieldFrame();
 
-            // Bước 2: Chia nhỏ tính toán 18,000 điểm lục địa thành 6 đợt (15% -> 90%)
             const totalSamples = 18000;
             const chunkSize = 3000;
             const goldenRatio = (1 + Math.sqrt(5)) / 2;
@@ -839,7 +774,6 @@
                 await yieldFrame();
             }
 
-            // Bước 3: Khóa cứng từng Tech Hub vào đúng hạt đất liền (landDots) gần nhất (90% -> 100%)
             VERIFIED_LAND_HUBS.forEach((hub, index) => {
                 const targetVec = latLngToVec3(hub.lat, hub.lng, GLOBE_RADIUS);
                 let closestDot = null;
@@ -883,9 +817,6 @@
             }, 180);
         }
 
-        // ============================================================================
-        // 5. ANIMATED 3D ARCS & SURFACE RIPPLE WAVES (100% TRÊN ĐẤT LIỀN)
-        // ============================================================================
         function spawnSurfaceRipple(lat, lng, colorObj) {
             const basis = createSurfaceRingPoints(lat, lng, GLOBE_RADIUS * 1.005, 1.0, 24);
             activeRipples.push({
@@ -907,7 +838,6 @@
                 endIdx = Math.floor(Math.random() * cityHubs.length);
             }
 
-            // Điểm phát và điểm nhận đều lấy từ danh sách cityHubs đã khóa trên đất liền
             const startHub = cityHubs[startIdx];
             const endHub = cityHubs[endIdx];
             const colorObj = ARC_COLORS[Math.floor(Math.random() * ARC_COLORS.length)];
@@ -943,9 +873,6 @@
             });
         }
 
-        // ============================================================================
-        // 6. CANVAS RESIZE & INTERACTION LISTENERS (XOAY, ZOOM & CONTROLS)
-        // ============================================================================
         function updateCanvasSize() {
             screenW = window.innerWidth;
             screenH = window.innerHeight;
@@ -963,7 +890,6 @@
         }
 
         function setupEventListeners() {
-            // Tương tác Chuột (Kéo xoay)
             canvasContainer.addEventListener('mousedown', (e) => {
                 isDragging = true;
                 previousMousePosition = { x: e.clientX, y: e.clientY };
@@ -985,7 +911,6 @@
                 isDragging = false;
             });
 
-            // Tương tác Cảm ứng (1 ngón xoay, 2 ngón phóng to/thu nhỏ)
             canvasContainer.addEventListener('touchstart', (e) => {
                 if (e.touches.length === 1) {
                     isDragging = true;
@@ -1026,7 +951,6 @@
                 pinchStartDist = 0;
             });
 
-            // Tương tác Con lăn chuột (Phóng to / Thu nhỏ)
             canvasContainer.addEventListener('wheel', (e) => {
                 e.preventDefault();
                 targetZoom += e.deltaY * 0.22;
@@ -1035,7 +959,6 @@
 
             window.addEventListener('resize', updateCanvasSize);
 
-            // Bảng điều khiển (Controls UI)
             const btnAutoRotate = document.getElementById('btn-autorotate');
             const sliderDensity = document.getElementById('slider-density');
             const labelDensity = document.getElementById('label-density');
@@ -1071,9 +994,6 @@
             });
         }
 
-        // ============================================================================
-        // 7. MAIN 2D CANVAS RENDER LOOP
-        // ============================================================================
         function drawArcSegmentPath(projPts, startIdx, endIdx, checkOcclusion, globeCenterX, globeCenterY, apparentRadius) {
             ctx.beginPath();
             let penDown = false;
@@ -1106,7 +1026,6 @@
         function animate() {
             requestAnimationFrame(animate);
 
-            // 1. Update Camera & Globe Rotation
             if (autoRotate && !isDragging) {
                 targetRotation.y += viewConfig.autoRotateSpeed;
             }
@@ -1126,7 +1045,6 @@
 
             ctx.clearRect(0, 0, screenW, screenH);
 
-            // 2. Render Background Starfield
             for (let i = 0; i < stars.length; i++) {
                 const s = stars[i];
                 s.phase += s.twinkleSpeed;
@@ -1138,7 +1056,6 @@
                 ctx.fillRect(sx, sy, s.size, s.size);
             }
 
-            // 3. Outer Atmosphere Halo Glow
             const outerGrad = ctx.createRadialGradient(
                 globeCenterX, globeCenterY, apparentRadius * 0.82,
                 globeCenterX, globeCenterY, apparentRadius * 1.26
@@ -1152,7 +1069,6 @@
             ctx.arc(globeCenterX, globeCenterY, apparentRadius * 1.26, 0, Math.PI * 2);
             ctx.fill();
 
-            // 4. Render 3D Shaded Earth Core Sphere + Rim Fresnel Highlight
             const coreGrad = ctx.createRadialGradient(
                 globeCenterX - apparentRadius * 0.32,
                 globeCenterY - apparentRadius * 0.32,
@@ -1183,7 +1099,6 @@
             ctx.arc(globeCenterX, globeCenterY, apparentRadius, 0, Math.PI * 2);
             ctx.fill();
 
-            // 5. Render Graticule Lines
             const horizonZ = (GLOBE_RADIUS * GLOBE_RADIUS) / cameraZoom;
 
             ctx.save();
@@ -1216,7 +1131,6 @@
             }
             ctx.restore();
 
-            // 6. Render Continent Dot Matrix
             const baseDotSize = Math.max(1.0, (1.35 * focalLength) / cameraZoom);
 
             ctx.fillStyle = 'rgba(96, 165, 250, 0.42)';
@@ -1235,7 +1149,6 @@
                 }
             }
 
-            // 7. Render Tech Hub Nodes & Surface Rings (100% trên đất liền)
             for (let i = 0; i < cityHubs.length; i++) {
                 const hub = cityHubs[i];
                 const centerProj = project3D(hub.center, sinX, cosX, sinY, cosY);
@@ -1260,7 +1173,6 @@
                 ctx.fill();
             }
 
-            // 8. Update & Render Expanding Surface Ripples
             for (let i = activeRipples.length - 1; i >= 0; i--) {
                 const ripple = activeRipples[i];
                 ripple.progress += ripple.speed;
@@ -1297,7 +1209,6 @@
                 ctx.stroke();
             }
 
-            // 9. Spawn & Render 3D Cubic Bezier Arcs
             const maxConcurrentArcs = spawnDensity * 6;
             if (activeArcs.length < maxConcurrentArcs && Math.random() < spawnDensity * 0.03) {
                 spawnRandomArc(0);
@@ -1326,7 +1237,6 @@
                     projPts[j] = project3D(arc.points[j], sinX, cosX, sinY, cosY);
                 }
 
-                // A. Đường quỹ đạo mờ
                 let bgAlpha = 0.16;
                 if (arc.progress > 1.0) {
                     bgAlpha = Math.max(0, (1.0 - (arc.progress - 1.0) / arc.tailLength) * 0.16);
@@ -1335,7 +1245,6 @@
                 ctx.lineWidth = 1.2;
                 drawArcSegmentPath(projPts, 0, arc.segments, true, globeCenterX, globeCenterY, apparentRadius);
 
-                // B. Tia năng lượng di chuyển
                 const headT = Math.min(arc.progress, 1.0);
                 const tailT = Math.max(arc.progress - arc.tailLength, 0.0);
                 const startSeg = Math.floor(tailT * arc.segments);
@@ -1351,7 +1260,6 @@
                     drawArcSegmentPath(projPts, startSeg, endSeg, true, globeCenterX, globeCenterY, apparentRadius);
                 }
 
-                // C. Hạt cầu sáng ở đầu tia
                 if (arc.progress <= 1.0) {
                     const headPt = projPts[endSeg];
                     if (headPt) {
@@ -1378,7 +1286,6 @@
             ctx.restore();
         }
 
-        // Khởi chạy ứng dụng
         window.addEventListener('DOMContentLoaded', () => {
             viewConfig = getResponsiveView(window.innerWidth, window.innerHeight);
             targetZoom = viewConfig.zoom;
