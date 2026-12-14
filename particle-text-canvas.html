@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 
 <head>
   <meta charset="utf-8" />
@@ -46,8 +46,8 @@
 
     .overlay {
       position: absolute;
-      left: 20px;
-      top: 20px;
+      left: 10px;
+      top: 10px;
       z-index: 10;
       font-weight: 600;
       letter-spacing: 0.04em;
@@ -76,8 +76,8 @@
 
     .hint {
       position: absolute;
-      left: 20px;
-      bottom: 20px;
+      left: 10px;
+      bottom: 10px;
       z-index: 10;
       color: #e0dbdb;
       font-size: 14px;
@@ -99,17 +99,12 @@
       color: #e0dbdb;
       margin-right: 8px;
       margin-bottom: 8px;
-      transition: transform 0.1s;
-    }
-
-    button:active {
-      transform: translateY(1px);
     }
 
     @media (max-width: 768px) {
       .overlay {
-        left: 15px;
-        top: 15px;
+        left: 8px;
+        top: 8px;
       }
 
       .title {
@@ -123,8 +118,8 @@
 
       .hint {
         font-size: 14px;
-        left: 15px;
-        bottom: 15px;
+        left: 8px;
+        bottom: 8px;
       }
     }
   </style>
@@ -135,10 +130,10 @@
   <div class="overlay">
     <div class="overlay-content">
       <div class="title">DLUONGTA PARTICLE TEXT</div>
-      <div class="small">3 → 2 → 1 → CHÚC MỪNG SINH NHẬT → 09/01/2003 → ĐÌNH LƯƠNG TẠ → DLUONGTA</div>
+      <div class="small">3 → 2 → 1 → HAPPY BIRTHDAY → 09/01/2003 → DINH LUONG TA → DLUONGTA</div>
       <div class="controls">
-        <button id="btnRestart">Chạy lại</button>
-        <button id="btnToggleAccent">Chữ có dấu: BẬT</button>
+        <button id="btnRestart">Restart</button>
+        <button id="btnToggleAccent">Accented Text: ON</button>
       </div>
     </div>
   </div>
@@ -148,7 +143,7 @@
     <canvas id="particleCanvas"></canvas>
   </div>
 
-  <div class="hint">Website được tạo bởi DINH LUONG TA và sử dụng hiệu ứng Particle Text Canvas.</div>
+  <div class="hint">Website created by DINH LUONG TA using the Particle Text Canvas effect.</div>
 
   <script>
     (() => {
@@ -158,14 +153,12 @@
       const rainCanvas = document.getElementById("rainCanvas");
       const rainCtx = rainCanvas.getContext("2d", { alpha: true });
 
-      // --- CẤU HÌNH PARTICLE TEXT ---
       const formDuration = 1400;
       const holdDuration = 1200;
 
-      const textsUnaccented = ['3', '2', '1', 'CHUC', 'MUNG', 'SINH', 'NHAT', '09/01/2003', 'DINH LUONG TA', 'DLUONGTA'];
-      const textsAccented = ['3', '2', '1', 'CHÚC', 'MỪNG', 'SINH', 'NHẬT', '09/01/2003', 'ĐÌNH LƯƠNG TẠ', 'DLUONGTA'];
+      const textsUnaccented = ['3', '2', '1', 'HAPPY', 'BIRTHDAY', '09/01/2003', 'DINH LUONG TA', 'DLUONGTA'];
+      const textsAccented = ['3', '2', '1', 'HAPPY', 'BIRTHDAY', '09/01/2003', 'ĐÌNH LƯƠNG TẠ', 'DLUONGTA'];
 
-      // --- CẤU HÌNH CODE RAIN ---
       const rainFontSize = 18;
       const rainString = "DINHLUONGTA ";
       const rainColors = ['#9370db', '#ff69b4', '#ffa600', '#00aeef'];
@@ -295,8 +288,6 @@
         const targets = [];
         let sampleGap = 4;
 
-        // MOBILE + TEXT DÀI
-        // giảm mật độ particle để chữ thoáng như PC
         if (isMobile) {
           sampleGap = 5;
         }
@@ -571,7 +562,7 @@
       const btnToggleAccent = document.getElementById("btnToggleAccent");
       btnToggleAccent.addEventListener("click", () => {
         useAccent = !useAccent;
-        btnToggleAccent.textContent = `Chữ có dấu: ${useAccent ? "TẮT" : "BẬT"}`;
+        btnToggleAccent.textContent = `Accented Text: ${useAccent ? "OFF" : "ON"}`;
         clearTimeout(timeoutHandle);
         startSequence();
       });
