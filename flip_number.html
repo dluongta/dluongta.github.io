@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -56,7 +57,7 @@
             justify-content: center;
         }
 
-       @media (max-width: 768px) {
+        @media (max-width: 768px) {
             :root {
                 --flap-w: 30px;
                 --flap-h: 38px;
@@ -159,6 +160,7 @@
             0% {
                 transform: rotateX(0deg);
             }
+
             100% {
                 transform: rotateX(-90deg);
             }
@@ -168,6 +170,7 @@
             0% {
                 transform: rotateX(90deg);
             }
+
             100% {
                 transform: rotateX(0deg);
             }
@@ -178,6 +181,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="split-flap-wrapper">
         <div id="board"></div>
@@ -318,4 +322,5 @@
         }, 500);
     </script>
 </body>
+
 </html>

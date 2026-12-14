@@ -980,6 +980,7 @@
     ::-webkit-scrollbar-corner {
       background: transparent;
     }
+
     body.mobile-fullscreen .app-header,
     body.mobile-fullscreen .mobile-tabs,
     body.mobile-fullscreen #consoleDrawer {
@@ -1018,6 +1019,7 @@
         display: none !important;
       }
     }
+
     /* @media (max-width: 960px) {
       .splitter,
       #btnLayoutToggle,
@@ -1234,8 +1236,7 @@
         <div id="consoleInputRow" class="console-input-bar font-mono">
           <span style="color:var(--neon-pink);font-weight:bold">&gt;</span>
           <input id="consoleEvalInput" type="text" class="font-mono"
-            placeholder="Nhập biểu thức JS để chạy thử trong console..."
-            onkeydown="handleConsoleEvalKey(event)" />
+            placeholder="Nhập biểu thức JS để chạy thử trong console..." onkeydown="handleConsoleEvalKey(event)" />
         </div>
       </div>
 
@@ -1441,8 +1442,8 @@ console.log('Website mẫu đã sẵn sàng!');`
     function initCustomScrollbars() {
       const resizeObserver = typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(() => {
-            ['html', 'css', 'js'].forEach(syncCustomScrollbar);
-          })
+          ['html', 'css', 'js'].forEach(syncCustomScrollbar);
+        })
         : null;
 
       ['html', 'css', 'js'].forEach((lang) => {

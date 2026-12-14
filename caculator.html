@@ -164,7 +164,8 @@
 
             <div id="history-list" style="flex:1; overflow:auto;"></div>
 
-            <button class="btn" onclick="clearHistory()" style="background-color: #ff4d00; color: #f1f1f1; margin-top: 10px;">Xóa hết</button>
+            <button class="btn" onclick="clearHistory()"
+                style="background-color: #ff4d00; color: #f1f1f1; margin-top: 10px;">Xóa hết</button>
         </div>
 
         <!-- Header -->
@@ -224,7 +225,7 @@
             // Cập nhật mảng chứa toán tử gồm × và ÷
             if (isDone) {
                 if (!['+', '-', '×', '÷'].includes(val)) {
-                    currentInput = ""; 
+                    currentInput = "";
                 }
                 isDone = false;
             }
@@ -243,7 +244,7 @@
         }
 
         function undo() {
-            if(currentInput.length > 0) {
+            if (currentInput.length > 0) {
                 currentInput = currentInput.slice(0, -1);
             }
             isDone = false;
@@ -255,7 +256,7 @@
             try {
                 // Chuyển đổi ký hiệu hiển thị (×, ÷) về ký hiệu tính toán (*, /) của JavaScript
                 let evalString = currentInput.replace(/×/g, '*').replace(/÷/g, '/');
-                
+
                 let res = eval(evalString);
                 if (res.toString().includes('.')) res = parseFloat(res.toFixed(4));
 
@@ -301,23 +302,23 @@
 
             if (['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '+', '-'].includes(key)) {
                 press(key);
-            } 
+            }
             // Nếu người dùng gõ phím * -> Hiển thị ×
             else if (key === '*') {
                 press('×');
-            } 
+            }
             // Nếu người dùng gõ phím / -> Hiển thị ÷
             else if (key === '/') {
                 event.preventDefault(); // Ngăn trình duyệt mở tính năng tìm kiếm (trên Firefox/Chrome)
                 press('÷');
             }
             else if (key === 'Enter' || key === '=') {
-                event.preventDefault(); 
+                event.preventDefault();
                 equal();
-            } 
+            }
             else if (key === 'Backspace') {
                 undo();
-            } 
+            }
             else if (key === 'Escape' || key === 'Delete') {
                 clean();
             }

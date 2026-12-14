@@ -422,7 +422,7 @@
         let startX, startY;
         let initialPinchDistance = 0, initialZoom = 1;
         let isProcessingPage = false;
-        
+
         function updateBookDimensions() {
             const viewport = document.getElementById('viewport');
             const vWidth = viewport.clientWidth;
@@ -831,7 +831,7 @@
                 e.preventDefault(); // Ngăn trình duyệt cuộn trang
                 zoomIn();
             }
-            
+
             // Thêm chức năng: phím Xuống / phím - / _ / NumpadSubtract để Zoom Out
             if (e.key === 'ArrowDown' || e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') {
                 e.preventDefault(); // Ngăn trình duyệt cuộn trang
