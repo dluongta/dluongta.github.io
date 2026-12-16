@@ -982,7 +982,12 @@
             }
 
             RAW_TECH_HUBS.forEach((hub, index) => {
-                const isMajor = index % 3 === 0 || hub.location === "Vietnam";
+                let isMajor = index % 3 === 0;
+
+                if (hub.location === "Vietnam") {
+                    isMajor = hub.name === "Da Nang";
+                }
+
                 const surfaceData = createSurfaceRingPoints(hub.lat, hub.lng, GLOBE_RADIUS * 1.004, 1.9, 16);
                 cityHubs.push({
                     lat: hub.lat,
@@ -991,7 +996,7 @@
                     location: hub.location,
                     center: surfaceData.center,
                     ringPts: surfaceData.pts,
-                    color: isMajor ? '#a855f7' : '#38bdf8',
+                    color: isMajor ? '#38bdf8' : '#a855f7',
                     rgb: isMajor ? '56, 189, 248' : '168, 85, 247',
                     screenX: 0,
                     screenY: 0,
