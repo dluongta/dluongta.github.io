@@ -158,8 +158,8 @@
         }
 
         .hub-tooltip-card.is-pinned {
-            border-color: rgba(255, 51, 102, 0.55);
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(255, 51, 102, 0.22);
+            border-color: rgba(255, 138, 0, 0.55);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(255, 138, 0, 0.22);
         }
 
         .hub-tooltip-top {
@@ -531,14 +531,15 @@
             { lat: 41.88, lng: -87.63, name: "Chicago", location: "Illinois, United States" },
             { lat: 40.71, lng: -74.01, name: "New York", location: "New York, United States" },
             { lat: 43.65, lng: -79.38, name: "Toronto", location: "Ontario, Canada" },
-            { lat: 49.28, lng: -123.12, name: "Vancouver", location: "British Columbia, Canada" },            { lat: 19.43, lng: -99.13, name: "Mexico City", location: "Mexico" },
+            { lat: 49.28, lng: -123.12, name: "Vancouver", location: "British Columbia, Canada" },
+            { lat: 19.43, lng: -99.13, name: "Mexico City", location: "Mexico" },
             { lat: 4.71, lng: -74.07, name: "Bogota", location: "Colombia" },
             { lat: -12.05, lng: -77.04, name: "Lima", location: "Peru" },
             { lat: -23.55, lng: -46.63, name: "Sao Paulo", location: "Brazil" },
             { lat: -33.45, lng: -70.67, name: "Santiago", location: "Chile" },
             { lat: 51.51, lng: -0.13, name: "London", location: "United Kingdom" },
             { lat: 48.86, lng: 2.35, name: "Paris", location: "France" },
-            { lat: 41.39, lng: 2.17, name: "Barcelona", location: "Spain" },            
+            { lat: 41.39, lng: 2.17, name: "Barcelona", location: "Spain" },
             { lat: 52.37, lng: 4.90, name: "Amsterdam", location: "Netherlands" },
             { lat: 52.52, lng: 13.40, name: "Berlin", location: "Germany" },
             { lat: 47.37, lng: 8.54, name: "Zurich", location: "Switzerland" },
@@ -549,7 +550,7 @@
             { lat: 55.76, lng: 37.62, name: "Moscow", location: "Russia" },
             { lat: 25.20, lng: 55.27, name: "Dubai", location: "United Arab Emirates" },
             { lat: 24.71, lng: 46.68, name: "Riyadh", location: "Saudi Arabia" },
-            { lat: 39.93, lng: 32.86, name: "Ankara", location: "Turkey" },            
+            { lat: 39.93, lng: 32.86, name: "Ankara", location: "Turkey" },
             { lat: 30.04, lng: 31.24, name: "Cairo", location: "Egypt" },
             { lat: -1.29, lng: 36.82, name: "Nairobi", location: "Kenya" },
             { lat: -25.75, lng: 28.19, name: "Pretoria", location: "South Africa" },
@@ -807,7 +808,7 @@
             const found = findHubAt(clientX, clientY, hitRadius);
             if (found) {
                 selectedHub = found;
-                spawnSurfaceRipple(found.lat, found.lng, { r: 255, g: 51, b: 102 });
+                spawnSurfaceRipple(found.lat, found.lng, { r: 255, g: 138, b: 0 });
             } else {
                 selectedHub = null;
             }
@@ -891,8 +892,8 @@
                 hubTooltipName.textContent = activeHub.name;
                 hubTooltipLocation.textContent = activeHub.location;
                 hubTooltipCoords.textContent = formatCoords(activeHub.lat, activeHub.lng);
-                hubTooltipDot.style.background = isPinned ? '#ff3366' : activeHub.color;
-                hubTooltipDot.style.color = isPinned ? '#ff3366' : activeHub.color;
+                hubTooltipDot.style.background = isPinned ? '#ff8a00' : activeHub.color;
+                hubTooltipDot.style.color = isPinned ? '#ff8a00' : activeHub.color;
                 hubTooltipCard.classList.toggle('is-pinned', isPinned);
             }
 
@@ -981,7 +982,8 @@
             }
 
             RAW_TECH_HUBS.forEach((hub, index) => {
-                const isMajor = index % 3 === 0 || hub.location === "Vietnam";                const surfaceData = createSurfaceRingPoints(hub.lat, hub.lng, GLOBE_RADIUS * 1.004, 1.9, 16);
+                const isMajor = index % 3 === 0 || hub.location === "Vietnam";
+                const surfaceData = createSurfaceRingPoints(hub.lat, hub.lng, GLOBE_RADIUS * 1.004, 1.9, 16);
                 cityHubs.push({
                     lat: hub.lat,
                     lng: hub.lng,
@@ -1425,9 +1427,9 @@
                     else ctx.lineTo(rp.sx, rp.sy);
                 }
                 ctx.strokeStyle = isSelected
-                    ? `rgba(255, 51, 102, ${(0.95 * fade).toFixed(2)})`
+                    ? `rgba(255, 138, 0, ${(0.95 * fade).toFixed(2)})`
                     : isHovered
-                        ? `rgba(255, 255, 255, ${(0.85 * fade).toFixed(2)})`
+                        ? `rgba(255, 138, 0, ${(0.88 * fade).toFixed(2)})`
                         : `rgba(${hub.rgb}, ${(0.55 * fade).toFixed(2)})`;
                 ctx.lineWidth = (isHovered || isSelected) ? 1.8 : 1.1;
                 ctx.stroke();
@@ -1435,13 +1437,13 @@
                 const dotRadius = Math.max(1.4, (isHovered || isSelected ? 1.75 : 1.15) * centerProj.scale);
                 ctx.beginPath();
                 ctx.arc(centerProj.sx, centerProj.sy, dotRadius, 0, Math.PI * 2);
-                ctx.fillStyle = isSelected ? '#ff3366' : (isHovered ? '#ffffff' : hub.color);
+                ctx.fillStyle = (isSelected || isHovered) ? '#ff8a00' : hub.color;
                 ctx.fill();
 
                 if (isHovered && !isSelected) {
                     ctx.beginPath();
                     ctx.arc(centerProj.sx, centerProj.sy, dotRadius + 4, 0, Math.PI * 2);
-                    ctx.strokeStyle = `rgba(${hub.rgb}, 0.7)`;
+                    ctx.strokeStyle = 'rgba(255, 138, 0, 0.75)';
                     ctx.lineWidth = 1.4;
                     ctx.stroke();
                 }
