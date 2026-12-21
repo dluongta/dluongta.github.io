@@ -97,7 +97,7 @@
       justify-content: center;
       height: 36px;
       padding: 0 14px;
-      background: #ff6944;
+      background: linear-gradient(135deg, #ff7b00 0%, #f85959 50%, #e91e63 100%);
       border: none;
       border-radius: 8px;
       cursor: pointer;
@@ -107,6 +107,10 @@
       font-weight: 700;
       line-height: 1;
       color: #e0dbdb;
+    }
+
+    .button:hover {
+      filter: brightness(1.2);
     }
 
     .hint {
@@ -196,7 +200,7 @@
 
       const rainFontSize = 18;
       const rainString = "DINHLUONGTA ";
-      const rainColors = ["#9370db", "#ff69b4", "#ffa600", "#00aeef"];
+      const rainColors = ["#9370db", "#ff69b4", "#ff9100", "#00aeef"];
       const rainUpdateInterval = 60;
       const dropsPerColumn = 2;
 
