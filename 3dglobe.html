@@ -569,7 +569,6 @@
             { lat: 3.14, lng: 101.69, name: "Kuala Lumpur", location: "Malaysia" },
             { lat: 39.90, lng: 116.41, name: "Beijing", location: "China" },
             { lat: 31.23, lng: 121.47, name: "Shanghai", location: "China" },
-            { lat: 30.27, lng: 120.15, name: "Hangzhou", location: "Zhejiang, China" },
             { lat: 22.54, lng: 114.06, name: "Shenzhen", location: "Guangdong, China" },
             { lat: 25.03, lng: 121.57, name: "Taipei", location: "Taiwan" },
             { lat: 37.57, lng: 126.98, name: "Seoul", location: "South Korea" },
@@ -988,7 +987,7 @@
                 let isMajor = index % 3 === 0;
 
                 if (hub.location === "Vietnam") {
-                    isMajor = hub.name === "Da Nang";
+                    isMajor = false;
                 }
 
                 const surfaceData = createSurfaceRingPoints(hub.lat, hub.lng, GLOBE_RADIUS * 1.004, 1.9, 16);
