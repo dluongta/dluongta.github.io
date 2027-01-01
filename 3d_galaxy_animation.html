@@ -37,7 +37,6 @@
             cursor: grabbing;
         }
 
-        /* ===== Màn hình Loading ===== */
         #loading-screen {
             position: absolute;
             top: 0;
@@ -94,7 +93,6 @@
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
 
-        /* ===== 1. CẤU HÌNH & NHẬN DIỆN THIẾT BỊ ===== */
         const isMobile = window.innerWidth < 768;
         const STAR_COUNT = 200;
         const PARTICLE_COUNT = 1200;
@@ -119,7 +117,6 @@
         let images = [], bgStars = [], particles = [];
         const rand = (a, b) => Math.random() * (b - a) + a;
 
-        /* ===== 2. KỸ THUẬT CACHING (OFF-SCREEN RENDER) ===== */
         const caches = { text: {}, planet: null, auraOrange: null, auraPurple: null };
 
         function createCacheCanvas(size, renderFunc) {
@@ -135,16 +132,15 @@
 
                 ctxCache.globalCompositeOperation = "lighter";
 
-                // 1. Tăng cường vầng hào quang (Glow) tỏa rộng màu cam chói lóa
                 const glow = ctxCache.createRadialGradient(
                     center, center, 0,
-                    center, center, pr * 4.5 // Tỏa rộng hơn để tạo độ chói
+                    center, center, pr * 4.5
                 );
 
-                glow.addColorStop(0.0, "rgba(255, 255, 255, 0.9)"); // Tâm trắng sáng
-                glow.addColorStop(0.15, "rgba(255, 100, 0, 0.7)");  // Cam chói cực mạnh
-                glow.addColorStop(0.4, "rgba(255, 50, 0, 0.3)");    // Cam đỏ mờ dần
-                glow.addColorStop(1.0, "rgba(255, 20, 0, 0)");      // Phai ra không màu
+                glow.addColorStop(0.0, "rgba(255, 255, 255, 0.9)");
+                glow.addColorStop(0.15, "rgba(255, 100, 0, 0.7)");
+                glow.addColorStop(0.4, "rgba(255, 50, 0, 0.3)");
+                glow.addColorStop(1.0, "rgba(255, 20, 0, 0)");
 
                 ctxCache.fillStyle = glow;
                 ctxCache.beginPath();
@@ -156,11 +152,11 @@
                     center, center, pr
                 );
 
-                sun.addColorStop(0.00, "#ffffff"); // Lõi trong cùng nóng trắng
-                sun.addColorStop(0.20, "#ffb366"); // Vàng cam chói
-                sun.addColorStop(0.50, "#ff6600"); // Cam rực rỡ
-                sun.addColorStop(0.80, "#ff3300"); // Cam đỏ
-                sun.addColorStop(1.00, "#b30000"); // Viền đỏ sậm hòa vào không gian
+                sun.addColorStop(0.00, "#ffffff");
+                sun.addColorStop(0.20, "#ffb366");
+                sun.addColorStop(0.50, "#ff6600");
+                sun.addColorStop(0.80, "#ff3300");
+                sun.addColorStop(1.00, "#b30000");
 
                 ctxCache.fillStyle = sun;
                 ctxCache.beginPath();
@@ -168,24 +164,17 @@
                 ctxCache.fill();
             });
 
-
             const buildAura = (colorRGB) => createCacheCanvas(400, (ctxCache, center) => {
                 const g = ctxCache.createRadialGradient(center, center, 0, center, center, center);
-                // g.addColorStop(0, `rgba(${colorRGB}, 0.5)`);
-                // g.addColorStop(0.3, `rgba(${colorRGB}, 0.25)`);
-                // g.addColorStop(0.7, `rgba(${colorRGB}, 0.08)`);
-                // g.addColorStop(1, "rgba(0,0,0,0)");
                 g.addColorStop(0, `rgba(${colorRGB}, 1.0)`);
                 g.addColorStop(0.2, `rgba(${colorRGB}, 0.8)`);
                 g.addColorStop(0.5, `rgba(${colorRGB}, 0.4)`);
                 g.addColorStop(0.8, `rgba(${colorRGB}, 0.15)`);
                 g.addColorStop(1, `rgba(${colorRGB}, 0)`);
-                // g.addColorStop(1, "rgba(0,0,0,0)");
                 ctxCache.fillStyle = g;
                 ctxCache.beginPath(); ctxCache.arc(center, center, center, 0, Math.PI * 2); ctxCache.fill();
             });
             caches.auraOrange = buildAura("255, 140, 0");
-            // caches.auraPurple = buildAura("180, 0, 255");
             caches.auraPurple = buildAura("255, 100, 255");
             RINGS.forEach(ring => {
                 const uniqueChars = [...new Set(ring.text)];
@@ -207,7 +196,6 @@
             });
         }
 
-        /* ===== 3. PRELOAD TỐI ƯU ẢNH (TỪ BẢN REACT) ===== */
         let isAppStarted = false;
 
         function startUniverse() {
@@ -286,7 +274,6 @@
         }
         window.addEventListener("resize", resize);
 
-        /* ===== 4. TƯƠNG TÁC (TOUCH & MOUSE) ===== */
         let dragging = false, lastX = 0, lastY = 0, initialPinchDist = null;
 
         canvas.addEventListener("touchstart", (e) => {
@@ -334,7 +321,6 @@
             zoom = Math.max(0.1, Math.min(3.0, zoom));
         }, { passive: false });
 
-        /* ===== 5. RENDERING CORE ===== */
         const MAX_RENDER = STAR_COUNT + PARTICLE_COUNT + 300;
         const renderPool = Array.from({ length: MAX_RENDER }, () => ({
             type: 0, x: 0, y: 0, z: 0, size: 0, charKey: '', imgIdx: 0, cache: null
@@ -441,21 +427,10 @@
                 }
                 else if (item.type === 2) {
                     if (currentBlend !== "source-over") { ctx.globalCompositeOperation = "lighter"; currentBlend = "lighter"; }
-                    // if (scale > IMAGE_SHOW_SCALE) {
-                    //     let img = images[item.imgIdx];
-                    //     if (img && img.width > 0) {
-                    //         let isize = item.size * scale * 5;
-                    //         isize = Math.min(isize, 1200); // Giới hạn kích thước tối đa
-                    //         ctx.globalAlpha = 1;
-                    //         ctx.drawImage(img, px - isize / 2, py - isize / 2, isize, isize);
-                    //     }
-                    // } 
-                    else {
-                        let sq = item.size * scale;
-                        ctx.fillStyle = "#FF3366";
-                        ctx.globalAlpha = Math.min(1, (item.z + 2000) / 3000);
-                        ctx.fillRect(px - sq / 2, py - sq / 2, sq, sq);
-                    }
+                    let sq = item.size * scale;
+                    ctx.fillStyle = "#FF3366";
+                    ctx.globalAlpha = Math.min(1, (item.z + 2000) / 3000);
+                    ctx.fillRect(px - sq / 2, py - sq / 2, sq, sq);
                 }
                 else if (item.type === 3 && caches.planet) {
                     if (currentBlend !== "lighter") { ctx.globalCompositeOperation = "lighter"; currentBlend = "lighter"; }
@@ -474,7 +449,6 @@
                 }
                 else if (item.type === 5 && item.cache) {
                     if (currentBlend !== "lighter") { ctx.globalCompositeOperation = "lighter"; currentBlend = "lighter"; }
-                    // if(currentBlend !== "lighter") { ctx.globalCompositeOperation = "source-over";ctx.globalAlpha = 0.3; currentBlend = "lighter"; }
                     ctx.globalAlpha = 1;
                     let gradRadius = item.size * scale;
                     if (gradRadius > 10) {
